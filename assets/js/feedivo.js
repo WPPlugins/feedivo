@@ -6,6 +6,51 @@
 
 	var settings = window.feedivoFront || { ajaxUrl: '', nonce: '', i18n: {} };
 
+	/* Self-heal against "remove unused CSS" optimizers: the lightbox markup
+	   only exists after a click, so its rules look unused and get stripped
+	   from the generated stylesheet. When the sentinel rule is missing, the
+	   stylesheets are re-added at runtime — links injected by JS are
+	   invisible to server-side HTML optimizers. */
+	function ensureStyles() {
+		var urls = settings.cssUrls || [];
+		if (!urls.length || !document.querySelector('.feed-embed, .feedivo-feed')) {
+			return;
+		}
+
+		var probe = document.createElement('div');
+		probe.className = 'feedivo-lightbox';
+		// Inline !important beats the stylesheet's `display: flex !important`,
+		// so an intact page never flashes the full-screen overlay.
+		probe.style.setProperty('display', 'none', 'important');
+		document.body.appendChild(probe);
+		var intact = window.getComputedStyle(probe).position === 'fixed';
+		document.body.removeChild(probe);
+		if (intact) {
+			return;
+		}
+
+		urls.forEach(function (href, index) {
+			var id = 'feedivo-css-fallback-' + index;
+			if (document.getElementById(id)) {
+				return;
+			}
+			var link = document.createElement('link');
+			link.id = id;
+			link.rel = 'stylesheet';
+			link.href = href;
+			document.head.appendChild(link);
+		});
+	}
+
+	// Probe only after `load`: asynchronously loaded CSS has been applied by
+	// then — probing earlier would re-add styles a deferred stylesheet was
+	// about to bring anyway.
+	if (document.readyState === 'complete') {
+		ensureStyles();
+	} else {
+		window.addEventListener('load', ensureStyles);
+	}
+
 	function loadMore(button) {
 		var wrap = button.closest('.feedivo-feed');
 		if (!wrap) {

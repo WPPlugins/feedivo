@@ -24,6 +24,7 @@ final class Feedivo_Admin_Page {
 		add_action( 'admin_post_feedivo_disconnect_integration', array( __CLASS__, 'handle_disconnect_integration' ) );
 		add_action( 'admin_post_feedivo_disconnect', array( __CLASS__, 'handle_disconnect' ) );
 		add_action( 'admin_post_feedivo_delete_data', array( __CLASS__, 'handle_delete_data' ) );
+		add_action( 'admin_notices', array( __CLASS__, 'unconnected_notice' ) );
 		add_action( 'admin_notices', array( __CLASS__, 'notices' ) );
 
 		$basename = plugin_basename( FEEDIVO_PLUGIN_FILE );
@@ -214,6 +215,15 @@ final class Feedivo_Admin_Page {
 			<?php if ( ! $connected ) : ?>
 				<div class="card" style="max-width: 860px;">
 					<h2><?php esc_html_e( 'Connect this site to Feedivo', 'feedivo' ); ?></h2>
+					<div class="notice notice-info inline">
+						<p><strong><?php esc_html_e( 'New to Feedivo?', 'feedivo' ); ?></strong></p>
+						<p><?php esc_html_e( 'Create a free account, connect your social media channels and build the feed you want. Then return here with its connection ID.', 'feedivo' ); ?></p>
+						<p>
+							<a class="button button-primary" href="<?php echo esc_url( 'https://feedivo.de/register' ); ?>" target="_blank" rel="noopener noreferrer">
+								<?php esc_html_e( 'Create a free Feedivo account', 'feedivo' ); ?>
+							</a>
+						</p>
+					</div>
 					<p><?php esc_html_e( 'Enter the connection ID shown on your WordPress connection\'s page in Feedivo. Everything else — feeds, filters, appearance — is managed in Feedivo.', 'feedivo' ); ?></p>
 					<?php self::render_connect_form(); ?>
 				</div>
@@ -233,6 +243,32 @@ final class Feedivo_Admin_Page {
 					<?php submit_button( __( 'Delete all synced data', 'feedivo' ), 'delete', 'submit', false ); ?>
 				</form>
 			</div>
+		</div>
+		<?php
+	}
+
+	/** Promote the setup path above the empty Feed Posts list. */
+	public static function unconnected_notice() {
+		if ( ! current_user_can( 'manage_options' ) || Feedivo_Settings::is_connected() ) {
+			return;
+		}
+
+		$screen = get_current_screen();
+		if ( ! $screen || 'edit' !== $screen->base || Feedivo_Post_Type::POST_TYPE !== $screen->post_type ) {
+			return;
+		}
+		?>
+		<div class="notice notice-info">
+			<p><strong><?php esc_html_e( 'Bring your social media posts into WordPress with Feedivo.', 'feedivo' ); ?></strong></p>
+			<p><?php esc_html_e( 'Connect your social accounts in Feedivo, build the feed you want and add it here with one connection ID.', 'feedivo' ); ?></p>
+			<p>
+				<a class="button button-primary" href="<?php echo esc_url( 'https://feedivo.de/register' ); ?>" target="_blank" rel="noopener noreferrer">
+					<?php esc_html_e( 'Create a free Feedivo account', 'feedivo' ); ?>
+				</a>
+				<a class="button" href="<?php echo esc_url( self::settings_url() ); ?>">
+					<?php esc_html_e( 'Connect an existing Feedivo account', 'feedivo' ); ?>
+				</a>
+			</p>
 		</div>
 		<?php
 	}

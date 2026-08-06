@@ -4,17 +4,17 @@ Tags: instagram, facebook, social feed, youtube, pinterest
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.13.1
+Stable tag: 1.14.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Your Instagram, Facebook, Threads, Pinterest and YouTube posts on your website. Fast, privacy-friendly, and they don't break.
+Your Instagram, Facebook, Threads, Pinterest and YouTube posts on your website. Fast, privacy-friendly and reliable.
 
 == Description ==
 
-Social media feeds on websites have a habit of going wrong: slow to load, broken as soon as a media link expires, and quietly handing your visitors data to networks they never chose to talk to.
+Social media feeds should look good, load quickly and keep working without adding unnecessary tracking to your website.
 
-Feedivo takes a different route. Your posts are collected in the background and stored on your own site, images and videos included. Visitors get everything from your server — nothing to wait for, nothing to break, and no contact with a social network at all.
+Feedivo collects your posts in the background and stores them on your own site, including images and videos. This gives your visitors a fast, dependable feed while keeping you in control of the content shown on your website.
 
 = Works with Elementor =
 
@@ -28,11 +28,12 @@ Instagram, Facebook, Threads, Pinterest and YouTube — mixed into a single feed
 
 Grid, masonry, list or carousel, plus columns, spacing, aspect ratio, corners and your own accent colour. Set it once per feed in Feedivo and every place you embedded that feed follows.
 
-= Fast and private by design =
+= Fast and privacy-friendly by design =
 
-* Nothing loads from third-party servers: no tracking, no external fonts, no embeds phoning home.
-* Your images and videos live in your own media library and keep working when platform links expire.
-* No API call when a visitor opens the page — the posts are already there.
+* Feed posts, images and videos are served from your own website.
+* Media is stored in your WordPress media library for reliable display.
+* Visitors do not have to wait for a social network API when they open the page.
+* YouTube videos load from YouTube's privacy-enhanced domain only after a visitor chooses to play them.
 
 = What you need =
 
@@ -75,13 +76,17 @@ Within minutes. The plugin checks for new content every five minutes in the back
 
 No, and that is on purpose — they are managed in Feedivo and stay read-only here, so a sync never overwrites your edits. Change captions and filters in Feedivo instead.
 
-= Will my feed still work if a post is deleted? =
+= What happens when I remove a post or feed in Feedivo? =
 
-Yes. Posts deleted or hidden in Feedivo disappear from your site automatically, and feeds you remove are cleaned up along with their media.
+Posts deleted or hidden in Feedivo disappear from your website automatically. When you remove a feed, the plugin also cleans up the content and media that are no longer needed.
 
 = What happens if I uninstall? =
 
 Everything the plugin created is removed: synced posts, feed categories and the media files it downloaded. Your own content is untouched.
+
+= Why is my feed not displayed correctly? =
+
+If a feed looks different from the preview, appears incomplete or does not respond as expected, a caching or performance plugin may have changed files needed for its display. First clear all website caches and reload the page. If the problem remains, exclude Feedivo from CSS and JavaScript optimization in your performance plugin. Feedivo 1.14.0 and later can automatically recover from many styling changes. More help is available in the Feedivo documentation.
 
 == External services ==
 
@@ -101,21 +106,25 @@ Privacy Policy: https://feedivo.de/datenschutz
 
 == Changelog ==
 
+= 1.14.0 =
+* Improved compatibility with caching and performance plugins.
+* Feed styling now recovers automatically when an optimization affects its display.
+* Feed post links now use the clearer `/feed-posts/` address.
+* Added clearer guidance for creating and connecting a Feedivo account after activation.
+
 = 1.13.1 =
-* Documentation only: the shortcode example now reads inline in the description instead of standing on its own as a code block. Nothing in the plugin itself changed.
+* Improved the shortcode example in the plugin description.
 
 = 1.13.0 =
-* The Plugins screen now links straight to the plugin's settings, plus documentation and support.
-* Housekeeping for the WordPress.org directory: translations are handled by WordPress itself, and the readme documents exactly which data is exchanged with the Feedivo service.
-* No changes to syncing, rendering or your stored content.
+* Added convenient links to settings, documentation and support on the Plugins screen.
+* Improved WordPress.org integration and user information.
 
 = 1.12.0 =
-* Fixed: embedded feeds now render in the exact order configured in Feedivo — pinned posts first, then the feed's sort order.
-* Fixed: new posts no longer wait for the daily full sync; they arrive within minutes.
-* Stories stay feed tiles only: they open in the lightbox and no longer become public WordPress posts, and they disappear again once the story expires.
-* Connection status is now reliable: the settings page verifies each connection live, and temporary network errors no longer flag a healthy connection.
-* Leaner sync: connections with a revoked token are no longer polled every five minutes, and sync errors keep the most recent entries for diagnosis.
-* Fixed: the "Load more" button rendered as unstyled text and now picks up the feed's accent colour.
+* Feeds now follow the post order configured in Feedivo more reliably.
+* New posts appear sooner after they are published.
+* Stories are displayed appropriately and disappear after they expire.
+* Improved connection information and background updates.
+* Improved the appearance of the "Load more" button.
 
 = 1.11.0 =
 * New display styles: mosaic grid, seamless masonry, seamless carousel and a film-strip carousel.
@@ -123,17 +132,17 @@ Privacy Policy: https://feedivo.de/datenschutz
 * New per-feed options: carousel autoplay, square corners, hover effect and a custom accent colour.
 
 = 1.10.0 =
-* Pinned posts from Feedivo's moderation now render first in every embedded feed.
-* Feeds set to "oldest first" in Feedivo now render oldest-first in WordPress too.
+* Pinned posts now appear first in embedded feeds.
+* Feed sorting now matches the order selected in Feedivo.
 
 = 1.9.0 =
 * Feeds on the Feedivo Free plan show a small "Provided by Feedivo" link below the feed. Paid plans can switch it off per feed.
 
 = 1.8.0 =
-* Paused feeds are handled safely: the plugin keeps all synced posts and media and shows a small notice instead of removing content.
+* Paused feeds keep their existing content and show a clear notice.
 
 = 1.7.1 =
-* Friendlier error messages, with the technical detail moved into a collapsed section.
+* Added clearer messages when something needs attention.
 
 = 1.7.0 =
 * YouTube support: videos play in the embedded player on the privacy-friendly no-cookie domain, loaded only on click.
@@ -142,20 +151,20 @@ Privacy Policy: https://feedivo.de/datenschutz
 * Pinterest support.
 
 = 1.5.1 =
-* Feed styles are hardened against theme CSS, so embedded feeds look the same in any theme.
+* Improved the appearance of feeds across different WordPress themes.
 
 = 1.5.0 =
-* Each WordPress connection now has its own connection ID — enter it once and exactly that connection is bound.
+* Added individual connection IDs for easier setup.
 
 = 1.4.0 =
-* Videos are stored locally and play inline in the lightbox, so feeds no longer break when platform media links expire.
+* Improved reliable video playback in the lightbox.
 
 = 1.3.0 =
-* Multiple connections per site, merged into one set of posts with no duplicates.
-* Disconnect a single connection or all of them; posts shared with another connected feed are kept.
+* Added support for multiple Feedivo connections on one website.
+* Improved handling when connections are removed.
 
 = 1.2.0 =
-* Redesigned lightbox: two-column layout with media and details, brand chip and a link to the original post.
+* Introduced a redesigned lightbox with media, post details and a link to the original.
 
 = 1.1.0 =
 * Threads support.
@@ -165,8 +174,11 @@ Privacy Policy: https://feedivo.de/datenschutz
 
 == Upgrade Notice ==
 
+= 1.14.0 =
+Improves feed display on websites using caching or performance plugins.
+
 = 1.13.1 =
-Documentation-only release. Nothing in the plugin itself changed.
+Improves the shortcode example in the plugin description.
 
 = 1.13.0 =
-Housekeeping release. No changes to syncing, rendering or your stored content.
+Adds convenient settings, documentation and support links.

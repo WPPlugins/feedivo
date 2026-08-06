@@ -17,6 +17,14 @@ final class Feedivo_Frontend {
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'maybe_enqueue' ), 20 );
 		add_filter( 'the_content', array( __CLASS__, 'singular_content' ) );
 
+		// Keep optimization plugins away from the shared stylesheet: the
+		// lightbox markup only exists after a click, so "remove unused CSS"
+		// features strip its rules. Optimizers that ignore all of this are
+		// caught by the runtime fallback in feedivo.js.
+		add_filter( 'style_loader_tag', array( __CLASS__, 'guard_style_tag' ), 10, 2 );
+		add_filter( 'rocket_exclude_css', array( __CLASS__, 'exclude_css_wp_rocket' ) );
+		add_filter( 'autoptimize_filter_css_exclude', array( __CLASS__, 'exclude_css_autoptimize' ) );
+
 		// Elementor preview renders via AJAX and bypasses the late enqueue.
 		add_action( 'elementor/preview/enqueue_styles', array( __CLASS__, 'enqueue_assets' ) );
 		add_action( 'elementor/preview/enqueue_scripts', array( __CLASS__, 'enqueue_assets' ) );
@@ -40,6 +48,12 @@ final class Feedivo_Frontend {
 			array(
 				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
 				'nonce'   => wp_create_nonce( 'feedivo_front' ),
+				// Fallback URLs for the self-heal in feedivo.js (re-adds the
+				// styles when an optimizer stripped them from the page).
+				'cssUrls' => array(
+					add_query_arg( 'ver', FEEDIVO_VERSION, FEEDIVO_PLUGIN_URL . 'assets/css/feed-layouts.css' ),
+					add_query_arg( 'ver', FEEDIVO_VERSION, FEEDIVO_PLUGIN_URL . 'assets/css/feedivo.css' ),
+				),
 				'i18n'    => array(
 					'close'        => __( 'Close', 'feedivo' ),
 					'viewOriginal' => __( 'View original post', 'feedivo' ),
@@ -52,6 +66,47 @@ final class Feedivo_Frontend {
 				),
 			)
 		);
+	}
+
+	/**
+	 * Marks the Feedivo styles as off-limits for optimization plugins.
+	 * `data-noptimize` (Autoptimize), `data-no-optimize` (LiteSpeed Cache) and
+	 * `data-no-minify` (WP Rocket) are each honoured by their plugin and
+	 * ignored by everyone else.
+	 *
+	 * @param string $tag    Complete <link> tag.
+	 * @param string $handle Style handle.
+	 * @return string
+	 */
+	public static function guard_style_tag( $tag, $handle ) {
+		if ( 'feedivo' !== $handle && 'feedivo-layouts' !== $handle ) {
+			return $tag;
+		}
+		return str_replace( '<link ', '<link data-noptimize="1" data-no-optimize="1" data-no-minify="1" ', $tag );
+	}
+
+	/**
+	 * WP Rocket: keep both stylesheets out of minify/combine.
+	 *
+	 * @param array $excluded Path patterns relative to the site root.
+	 * @return array
+	 */
+	public static function exclude_css_wp_rocket( $excluded ) {
+		$excluded   = is_array( $excluded ) ? $excluded : array();
+		$base       = (string) wp_parse_url( FEEDIVO_PLUGIN_URL, PHP_URL_PATH );
+		$excluded[] = $base . 'assets/css/(.*).css';
+		return $excluded;
+	}
+
+	/**
+	 * Autoptimize: exclude both stylesheets from aggregation/minification.
+	 *
+	 * @param string $excluded Comma-separated URL substrings.
+	 * @return string
+	 */
+	public static function exclude_css_autoptimize( $excluded ) {
+		$excluded = trim( (string) $excluded );
+		return ( '' === $excluded ? '' : $excluded . ', ' ) . 'plugins/feedivo/assets/css';
 	}
 
 	/** Late enqueue used by the shortcode handler and the Elementor widget. */

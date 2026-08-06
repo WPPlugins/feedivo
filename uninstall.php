@@ -77,6 +77,7 @@ function feedivo_uninstall_cleanup() {
 		'feedivo_sync_state',
 		'feedivo_last_sync',
 		'feedivo_sync_lock',
+		'feedivo_rewrite_version',
 	) as $option ) {
 		delete_option( $option );
 	}

@@ -16,6 +16,8 @@ final class Feedivo_Post_Type {
 
 	const POST_TYPE = 'feedivo_post';
 	const TAXONOMY  = 'feedivo_feed';
+	const REWRITE_OPTION  = 'feedivo_rewrite_version';
+	const REWRITE_VERSION = '2';
 
 	// Display fields live in one serialized `_feedivo_data` row, the per-feed
 	// "seen in run" markers in `_feedivo_seen`. Lookup key and pinned flag stay
@@ -27,6 +29,7 @@ final class Feedivo_Post_Type {
 
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'register' ) );
+		add_action( 'init', array( __CLASS__, 'maybe_flush_rewrite_rules' ), 20 );
 		add_filter( 'map_meta_cap', array( __CLASS__, 'enforce_read_only' ), 10, 4 );
 		add_filter( 'manage_' . self::POST_TYPE . '_posts_columns', array( __CLASS__, 'admin_columns' ) );
 		add_action( 'manage_' . self::POST_TYPE . '_posts_custom_column', array( __CLASS__, 'render_admin_column' ), 10, 2 );
@@ -54,7 +57,7 @@ final class Feedivo_Post_Type {
 				'menu_icon'    => 'dashicons-format-gallery',
 				'supports'     => array( 'title', 'editor', 'thumbnail' ),
 				'rewrite'      => array(
-					'slug'       => apply_filters( 'feedivo_post_rewrite_slug', 'feed-beitraege' ),
+					'slug'       => apply_filters( 'feedivo_post_rewrite_slug', 'feed-posts' ),
 					'with_front' => false,
 				),
 				'capabilities' => array(
@@ -91,6 +94,21 @@ final class Feedivo_Post_Type {
 				),
 			)
 		);
+	}
+
+	/** Flush once after a plugin update changes the default permalink base. */
+	public static function maybe_flush_rewrite_rules() {
+		if ( self::REWRITE_VERSION === get_option( self::REWRITE_OPTION ) ) {
+			return;
+		}
+
+		flush_rewrite_rules( false );
+		self::mark_rewrite_rules_current();
+	}
+
+	/** Record that the current rewrite rules have been generated. */
+	public static function mark_rewrite_rules_current() {
+		update_option( self::REWRITE_OPTION, self::REWRITE_VERSION, false );
 	}
 
 	/**
