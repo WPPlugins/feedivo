@@ -4,7 +4,7 @@ Tags: instagram, facebook, social feed, youtube, pinterest
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.13.0
+Stable tag: 1.13.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,11 +18,7 @@ Feedivo takes a different route. Your posts are collected in the background and 
 
 = Works with Elementor =
 
-The plugin ships an **Elementor widget**: drop *Feedivo Feed* onto the canvas, pick your feed, done. Building with the block editor or a classic theme instead? Use the shortcode:
-
-`[feedivo feed="your-feed-id"]`
-
-Both render the same feed, and the appearance comes from Feedivo either way.
+The plugin ships an **Elementor widget**: drop *Feedivo Feed* onto the canvas, pick your feed, done. Building with the block editor or a classic theme instead? Use the shortcode `[feedivo feed="your-feed-id"]` — the settings page lists a ready-made one for every feed. Both render the same feed, and the appearance comes from Feedivo either way.
 
 = Five networks, one feed =
 
@@ -105,6 +101,9 @@ Privacy Policy: https://feedivo.de/datenschutz
 
 == Changelog ==
 
+= 1.13.1 =
+* Documentation only: the shortcode example now reads inline in the description instead of standing on its own as a code block. Nothing in the plugin itself changed.
+
 = 1.13.0 =
 * The Plugins screen now links straight to the plugin's settings, plus documentation and support.
 * Housekeeping for the WordPress.org directory: translations are handled by WordPress itself, and the readme documents exactly which data is exchanged with the Feedivo service.
@@ -165,6 +164,9 @@ Privacy Policy: https://feedivo.de/datenschutz
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.13.1 =
+Documentation-only release. Nothing in the plugin itself changed.
 
 = 1.13.0 =
 Housekeeping release. No changes to syncing, rendering or your stored content.
