@@ -10,9 +10,8 @@
  * die Einwilligung. Das Markup wird bewusst hier in JS gebaut — Host-Seiten
  * haben keine Server-Vorlage.
  *
- * ⚠ Die App selbst nutzt eine eigene Lightbox als Bootstrap-Modal
- * (views/partials/post_lightbox.php + app.js). Änderungen gehören in BEIDE,
- * sonst laufen App und Embeds optisch auseinander.
+ * ⚠ Daneben gibt es eine zweite Lightbox-Fassung als Bootstrap-Modal.
+ * Änderungen gehören in BEIDE, sonst laufen die Darstellungen auseinander.
  *
  * i18n: deutsche Vorgaben; das WordPress-Plugin überschreibt sie per
  * wp_localize_script (window.feedivoFront.i18n).
@@ -50,9 +49,9 @@
 		return platform ? platform.charAt(0).toUpperCase() + platform.slice(1) : '';
 	}
 
-	/* Eingebetteter JSON-Block einer Karte (feed_card_json() bzw. der Renderer
-	   des Plugins). Listenzeilen führen genau EINEN Block, im Medien-Auslöser;
-	   „Beitrag anzeigen" löst ihn über die umschließende .post-row auf. */
+	/* Eingebetteter JSON-Block einer Karte. Listenzeilen führen genau EINEN
+	   Block, im Medien-Auslöser; „Beitrag anzeigen" löst ihn über die
+	   umschließende .post-row auf. */
 	function cardPayload(card) {
 		var el = card.querySelector('script.feedivo-post');
 		if (!el && card.closest) {
@@ -275,9 +274,8 @@
 	   Das Raster steht im CSS, die Versetzung entsteht hier: jede Kachel spannt
 	   so viele 1px-Zeilen, wie sie hoch ist. Ohne JS bleibt ein gewöhnliches
 	   Raster stehen — nichts überlappt.
-	   ⚠ Gegenstück ist initFeedMasonry in app.js — beide ändern, dieselbe
-	   Kopplungsregel wie bei den zwei Lightboxen. Und nicht zu column-count
-	   zurückbauen: WebKit malt dort nur die erste Spalte (s. feed-layouts.css). */
+	   ⚠ Es gibt eine zweite Fassung dieser Funktion; beide ändern. Und nicht
+	   zu column-count zurückbauen: WebKit malt dort nur die erste Spalte. */
 
 	function initMasonry(root) {
 		var scope = root || document;
@@ -326,8 +324,7 @@
 	}
 
 	/* Karussell-Slider (Pfeile + Automatik).
-	   ⚠ Gegenstück ist initFeedCarousels in app.js — beide ändern, dieselbe
-	   Kopplungsregel wie bei den zwei Lightboxen. */
+	   ⚠ Es gibt eine zweite Fassung dieser Funktion; beide ändern. */
 
 	function initCarousels(root) {
 		var scope = root || document;

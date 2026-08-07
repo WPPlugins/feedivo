@@ -1,11 +1,10 @@
 <?php
 /**
- * Sync engine. Runs in short, resumable slices (WP-Cron plus continuation
- * ticks) through four phases: feeds → posts → cleanup, plus purge.
+ * Sync engine. Runs in short, resumable slices through the phases
+ * feeds → posts → cleanup, plus purge.
  *
- * ⚠ Coverage (`feedivo_covering` term meta) is only mutated for connections
- * whose feed list was fetched successfully — a transient API error must never
- * delete local content.
+ * ⚠ Coverage is only mutated for connections whose feed list was fetched
+ * successfully: a failed request must never delete local content.
  *
  * @package Feedivo
  */
@@ -200,8 +199,7 @@ final class Feedivo_Sync {
 				continue; // Coverage untouched → no accidental deletion.
 			}
 
-			// ⚠ A malformed envelope is NOT an authoritative empty feed list —
-			// treating it as one would let cleanup delete local feeds.
+			// ⚠ A malformed response is not an empty feed list.
 			$feeds = self::valid_feed_list( $envelope );
 			if ( null === $feeds ) {
 				$message = __( 'Unexpected response from the Feedivo API.', 'feedivo' );
@@ -221,9 +219,7 @@ final class Feedivo_Sync {
 				}
 				$returned[ $uuid ][] = $term_id;
 
-				// ⚠ Plan-paused feed: keep term + coverage, but never fetch its
-				// posts — a 403 would leave zero posts "seen" and cleanup would
-				// wipe the feed's local content.
+				// ⚠ Paused feed: keep term and coverage, fetch no posts.
 				if ( ! empty( $feed['paused'] ) ) {
 					continue;
 				}
@@ -317,8 +313,7 @@ final class Feedivo_Sync {
 				continue;
 			}
 
-			// ⚠ Validate the page BEFORE upserting or declaring the feed
-			// complete — a mangled response must never authorise a cleanup.
+			// ⚠ Validate before upserting or declaring the feed complete.
 			if ( ! self::valid_post_page( $envelope ) ) {
 				self::log_error(
 					$state,
@@ -346,16 +341,13 @@ final class Feedivo_Sync {
 				update_term_meta( $tid, 'feedivo_synced_at', gmdate( DATE_ATOM ) );
 				update_term_meta( $tid, 'feedivo_synced_config', $current['config_stamp'] );
 
-				// ⚠ Cleanup permission is earned only HERE, once every page was
-				// walked — a feed abandoned by an API error keeps its content.
+				// ⚠ Only a completed walk may authorise cleanup.
 				if ( 'full' === $current['mode'] ) {
 					$state['full_terms'][] = $tid;
 				}
 
 				if ( ! empty( $state['media_failed'][ $tid ] ) ) {
-					// Failed sideloads: clear feedivo_full_sync_at so the next
-					// run retries as a full pass — capped, so permanently broken
-					// media cannot force a full pass every cycle.
+					// Failed sideloads: retry as a full pass, capped.
 					$retries = (int) get_term_meta( $tid, 'feedivo_media_retry', true );
 					if ( $retries < self::MAX_MEDIA_RETRIES ) {
 						update_term_meta( $tid, 'feedivo_media_retry', $retries + 1 );
@@ -381,8 +373,7 @@ final class Feedivo_Sync {
 
 	/**
 	 * Drop term assignments not seen in a full pass, delete orphaned posts,
-	 * then delete uncovered terms. ⚠ Only a full pass can judge staleness —
-	 * incremental runs cannot observe absence.
+	 * then delete uncovered terms. ⚠ Only a full pass may judge staleness.
 	 *
 	 * @param array $state    Engine state (by reference).
 	 * @param float $deadline Slice deadline (microtime).
@@ -507,14 +498,13 @@ final class Feedivo_Sync {
 					$api_post['published_at'] ?? '',
 					count( (array) ( $api_post['media'] ?? array() ) ),
 					wp_list_pluck( (array) ( $api_post['media'] ?? array() ), 'type' ),
-					// External player URLs (YouTube embeds) — changing one must re-sync.
+					// External player URLs; a change must trigger a re-sync.
 					wp_list_pluck( (array) ( $api_post['media'] ?? array() ), 'embed_url' ),
 				)
 			)
 		);
 
-		// Unchanged post: just record membership. ⚠ The pinned flag is not part
-		// of the hash, so it must be applied on this path too.
+		// ⚠ The pinned flag is outside the hash, so apply it here too.
 		if ( null !== $existing && ( Feedivo_Post_Type::get_data( $existing )['hash'] ?? '' ) === $hash ) {
 			wp_set_object_terms( $existing, array( $term_id ), Feedivo_Post_Type::TAXONOMY, true );
 			Feedivo_Post_Type::set_seen( $existing, $term_id, $run_id );
@@ -543,9 +533,7 @@ final class Feedivo_Sync {
 		$postarr = array(
 			'ID'           => $existing ?: 0,
 			'post_type'    => Feedivo_Post_Type::POST_TYPE,
-			// Stories are ephemeral (gone within ~24 h): they stay feed tiles but
-			// never become a public WordPress post — 'private' keeps them out of
-			// singular views, archives, search and the sitemap.
+			// Stories stay feed tiles but get no public post page.
 			'post_status'  => 'story' === $subtype ? 'private' : 'publish',
 			'post_title'   => $title,
 			'post_content' => wp_kses_post( wpautop( $caption ) ),
@@ -597,9 +585,8 @@ final class Feedivo_Sync {
 	}
 
 	/**
-	 * Mirror the API's `pinned` flag. The meta row exists only while pinned
-	 * (the renderer orders by its presence); the guarded delete avoids a
-	 * DELETE query per unpinned post per pass.
+	 * Mirror the API's `pinned` flag. ⚠ The meta row exists only while pinned —
+	 * the render order is built on its presence.
 	 *
 	 * @param int  $post_id Local post ID.
 	 * @param bool $pinned  Pinned upstream.
@@ -631,9 +618,8 @@ final class Feedivo_Sync {
 
 	/**
 	 * `since` for an incremental pass: last completed run minus a 48 h overlap.
-	 * ⚠ The API filters on published_at, but posts reach Feedivo up to a full
-	 * account-sync interval after publication — without the overlap they would
-	 * slip past every incremental run. Re-delivered posts are cheap (hash).
+	 * ⚠ The filter is on the publication date, which can precede availability;
+	 * without the overlap new posts would slip past. Re-delivery is cheap.
 	 *
 	 * @param int $term_id Feed term.
 	 * @return string|null ISO timestamp or null (no previous run → full walk).
@@ -742,9 +728,8 @@ final class Feedivo_Sync {
 	}
 
 	/**
-	 * Validate a /posts page. ⚠ Requires an explicit meta.pagination.next_cursor
-	 * key — its absence must never be read as "last page", because that grants
-	 * a full pass permission to delete.
+	 * Validate a /posts page. ⚠ The next_cursor key must be present: a missing
+	 * key may never count as "last page", which would authorise a cleanup.
 	 *
 	 * @param mixed $envelope Decoded API envelope.
 	 * @return bool

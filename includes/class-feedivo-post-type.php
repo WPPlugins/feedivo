@@ -19,9 +19,8 @@ final class Feedivo_Post_Type {
 	const REWRITE_OPTION  = 'feedivo_rewrite_version';
 	const REWRITE_VERSION = '2';
 
-	// Display fields live in one serialized `_feedivo_data` row, the per-feed
-	// "seen in run" markers in `_feedivo_seen`. Lookup key and pinned flag stay
-	// standalone — the renderer joins/orders on them in SQL.
+	// ⚠ Display fields live in one serialized row; lookup key and pinned flag
+	// stay standalone because they are joined and ordered on in SQL.
 	const META_DATA       = '_feedivo_data';
 	const META_SEEN       = '_feedivo_seen';
 	const META_SOURCE_KEY = '_feedivo_source_key';
@@ -112,8 +111,7 @@ final class Feedivo_Post_Type {
 	}
 
 	/**
-	 * Block editing/deleting synced posts in the UI; the sync engine's
-	 * programmatic calls run no capability checks and are unaffected.
+	 * Block editing/deleting in the UI; programmatic calls are unaffected.
 	 *
 	 * @param string[] $caps    Primitive capabilities required.
 	 * @param string   $cap     Requested meta capability.

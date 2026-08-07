@@ -1,9 +1,8 @@
 <?php
 /**
- * Renders a feed from the locally synced posts — single source of markup for
- * the shortcode, the Elementor widget and the load-more AJAX endpoint. Style
- * ids ("<family>-<variant>") map to container classes by convention; the
- * shared feed-layouts.css styles them, so new Feedivo styles need no code here.
+ * Renders a feed from the locally synced posts. Used by the shortcode, the
+ * Elementor widget and the load-more endpoint. A style id is
+ * "<family>-<variant>" and maps to container classes by convention.
  *
  * @package Feedivo
  */
@@ -34,8 +33,7 @@ final class Feedivo_Renderer {
 		$items    = $this->render_items( $query, $settings );
 		$has_more = $query->max_num_pages > 1;
 
-		// Plan-paused feed: keep the last synced content, add a notice. Inline
-		// styles on purpose — host themes only load feed-layouts.css.
+		// Inline styles: host themes load only feed-layouts.css.
 		$paused_notice = '';
 		if ( 1 === (int) get_term_meta( $term->term_id, 'feedivo_paused', true ) ) {
 			$paused_notice = sprintf(
@@ -54,7 +52,7 @@ final class Feedivo_Renderer {
 		);
 		$html .= $paused_notice;
 
-		// Display modifiers, mirroring views/partials/feed_render.php (parity rule).
+		// Display modifiers on the layout container.
 		$extra_class = ( 'square' === $settings['corners'] ? ' feed-corners--square' : '' )
 			. ( $settings['hover'] ? '' : ' feed-hover--off' )
 			. ( $settings['peek'] ? ' feed-peek--on' : '' );
@@ -73,11 +71,8 @@ final class Feedivo_Renderer {
 			);
 		}
 
-		// .feed-embed is the container-query host (reflow to its own width).
-		// ⚠ The load-more button and the accent token live ON/IN .feed-embed:
-		// outside it the --feed-* tokens are undefined and the button loses
-		// border + colour; the accent must also sit on .feed-layout, whose
-		// stylesheet defaults would otherwise override the inherited value.
+		// .feed-embed is the container-query host. ⚠ The accent belongs on it
+		// and on .feed-layout: the button sits outside the inner element.
 		$html .= sprintf(
 			'<div class="feed-embed"%9$s><div class="feed-layout feed-layout--%1$s feed-variant--%2$s feed-aspect--%3$s feed-gap--%4$s%5$s feedivo-items" style="%6$s"%7$s>%8$s</div>%10$s</div>',
 			esc_attr( $family ),
@@ -92,8 +87,7 @@ final class Feedivo_Renderer {
 			$load_more_html
 		);
 
-		// Branding backlink (parity with views/partials/feed_branding.php); the
-		// API sends the effective state — free plan: always on.
+		// Branding backlink; the API sends the effective state.
 		if ( ! empty( $settings['branding'] ) ) {
 			$html .= sprintf(
 				'<div class="feedivo-branding"><a href="%1$s" target="_blank" rel="noopener">%2$s <strong>Feedivo</strong></a></div>',
@@ -149,8 +143,7 @@ final class Feedivo_Renderer {
 			'limit'      => min( 50, max( 1, (int) ( $display['limit'] ?? 12 ) ) ),
 			'load_more'  => (bool) ( $display['load_more'] ?? true ),
 			'autoplay'   => (bool) ( $display['autoplay'] ?? true ),
-			// Carousels only: leave a slice of the next tile visible. Default
-			// false — a feed synced by an older plugin fits its tiles exactly.
+			// Carousels only: leave a slice of the next tile visible.
 			'peek'       => (bool) ( $display['peek'] ?? false ),
 			'corners'    => ( $display['corners'] ?? 'rounded' ) === 'square' ? 'square' : 'rounded',
 			'hover'      => (bool) ( $display['hover'] ?? true ),
@@ -159,8 +152,7 @@ final class Feedivo_Renderer {
 				: '',
 			// Card click: shared lightbox or link to the local post page.
 			'click'      => in_array( $display['click'] ?? '', array( 'lightbox', 'link' ), true ) ? $display['click'] : 'lightbox',
-			// ⚠ Default false: a feed synced by an older plugin must never
-			// wrongly brand a paid user's site.
+			// ⚠ Off unless the API asks for it.
 			'branding'   => (bool) ( $display['branding'] ?? false ),
 			'components' => array(
 				'caption'   => (bool) ( $components['caption'] ?? true ),
@@ -176,14 +168,10 @@ final class Feedivo_Renderer {
 	}
 
 	/**
-	 * Pinned posts first (mirrors the app: pins lead in both sort directions),
-	 * then the feed's synced sort order, post ID as the tie-breaker.
+	 * Pinned posts first, then the feed's sort order, post ID as tie-breaker.
 	 *
-	 * ⚠ The join and order are built by hand via posts_clauses. WP_Query's
-	 * meta_query cannot express "order by presence of a meta row": an EXISTS
-	 * clause joins postmeta WITHOUT the meta_key in the join condition, so
-	 * ordering by it sorts unpinned posts by an arbitrary meta value —
-	 * scrambling the whole feed order, not just the pins.
+	 * ⚠ Join and order are built by hand: WP_Query cannot order by the mere
+	 * presence of a meta row without scrambling the rest of the order.
 	 *
 	 * @param WP_Term $term  Feed term.
 	 * @param int     $limit Posts per page.
@@ -208,7 +196,7 @@ final class Feedivo_Renderer {
 		$query = new WP_Query(
 			array(
 				'post_type'           => Feedivo_Post_Type::POST_TYPE,
-				// 'private' includes stories — feed tiles, but no public post page.
+				// 'private' covers stories: feed tiles without a public post page.
 				'post_status'         => array( 'publish', 'private' ),
 				'posts_per_page'      => $limit,
 				'paged'               => max( 1, $page ),
@@ -289,8 +277,7 @@ final class Feedivo_Renderer {
 	}
 
 	/**
-	 * Grid/masonry/carousel tile — same structure and class names as Feedivo's
-	 * post_card.php partial (parity rule).
+	 * Grid/masonry/carousel tile.
 	 *
 	 * @param WP_Post $post     Synced post.
 	 * @param array   $settings Effective settings.
@@ -319,7 +306,6 @@ final class Feedivo_Renderer {
 			? sprintf( '<img src="%s" alt="%s" loading="lazy">', esc_url( $thumb ), esc_attr( $this->card_alt( $post, $data ) ) )
 			: '<span class="post-card__placeholder" aria-hidden="true">&#9633;</span>';
 
-		// The in-app "also on …" hint is deliberately never shown in embeds.
 		if ( $c['platform'] ) {
 			$chip = $this->platform_chip( $platform );
 			if ( '' !== $chip ) {
@@ -356,7 +342,7 @@ final class Feedivo_Renderer {
 	}
 
 	/**
-	 * List row: media + meta + caption (mirrors Feedivo's post_row.php).
+	 * List row: media, meta and caption.
 	 *
 	 * @param WP_Post $post     Synced post.
 	 * @param array   $settings Effective settings.
@@ -397,7 +383,7 @@ final class Feedivo_Renderer {
 			$html .= '<span class="post-row__date">' . esc_html( $date ) . '</span>';
 		}
 		if ( $c['source'] ) {
-			// No own payload block — the lightbox resolves it via .post-row.
+			// No own payload block; the lightbox resolves it via .post-row.
 			if ( $lightbox ) {
 				$html .= sprintf(
 					'<button type="button" class="post-row__source" data-feedivo-lightbox>%s %s</button>',
@@ -432,8 +418,7 @@ final class Feedivo_Renderer {
 	}
 
 	/**
-	 * Embedded JSON payload block, same keys as Feedivo's feed_card_json()
-	 * (read by the shared feed-frontend.js lightbox — keep in sync).
+	 * JSON payload block read by the shared lightbox.
 	 *
 	 * @param WP_Post $post    Synced post.
 	 * @param array   $data    _feedivo_data meta.
@@ -486,7 +471,7 @@ final class Feedivo_Renderer {
 	}
 
 	/**
-	 * Scrim excerpt — same truncation as Feedivo's post_card.php.
+	 * Scrim excerpt.
 	 *
 	 * @param string $caption Plain-text caption.
 	 * @return string
@@ -499,15 +484,11 @@ final class Feedivo_Renderer {
 	}
 
 	/**
-	 * Plain-text caption with line breaks preserved. ⚠ post_content is stored
-	 * wpautop'd — a bare wp_strip_all_tags() would collapse the breaks.
+	 * Plain-text caption with line breaks preserved.
 	 *
-	 * ⚠ Character references MUST be decoded here: post_content is HTML, so
-	 * `&` is stored as `&amp;` and — when wp_posts is not utf8mb4 — WordPress
-	 * additionally stores every emoji as `&#x1f512;`. Stripping tags does not
-	 * decode either, so both would reach the card and the lightbox as literal
-	 * source text. Escaping happens at every consumer (esc_html / JSON), so
-	 * decoding here does not widen the output.
+	 * ⚠ post_content is stored wpautop'd and HTML-encoded. Strip tags first,
+	 * then decode — the other order would let an encoded tag through. Every
+	 * consumer escapes its own output.
 	 *
 	 * @param WP_Post $post Synced post.
 	 * @return string
@@ -613,8 +594,8 @@ final class Feedivo_Renderer {
 	}
 
 	/**
-	 * Alt text for a post image, mirroring feed_card_alt() in the app. ⚠ In the
-	 * list layout this is the media button's only accessible name (WCAG 4.1.2).
+	 * Alt text for a post image. ⚠ In the list layout this is the media
+	 * button's only accessible name (WCAG 4.1.2).
 	 *
 	 * @param WP_Post              $post Synced post.
 	 * @param array<string, mixed> $data Payload meta.

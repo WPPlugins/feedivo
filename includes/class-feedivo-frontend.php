@@ -17,10 +17,8 @@ final class Feedivo_Frontend {
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'maybe_enqueue' ), 20 );
 		add_filter( 'the_content', array( __CLASS__, 'singular_content' ) );
 
-		// Keep optimization plugins away from the shared stylesheet: the
-		// lightbox markup only exists after a click, so "remove unused CSS"
-		// features strip its rules. Optimizers that ignore all of this are
-		// caught by the runtime fallback in feedivo.js.
+		// Keep optimization plugins away from the stylesheets; feedivo.js
+		// re-adds them at runtime if one strips them anyway.
 		add_filter( 'style_loader_tag', array( __CLASS__, 'guard_style_tag' ), 10, 2 );
 		add_filter( 'rocket_exclude_css', array( __CLASS__, 'exclude_css_wp_rocket' ) );
 		add_filter( 'autoptimize_filter_css_exclude', array( __CLASS__, 'exclude_css_autoptimize' ) );
@@ -34,22 +32,19 @@ final class Feedivo_Frontend {
 		if ( wp_style_is( 'feedivo', 'registered' ) ) {
 			return;
 		}
-		// feed-layouts.css + feed-frontend.js are copied verbatim from Feedivo
-		// at build time — the shared presentation layer, no remote load.
+		// Presentation layer, shipped with the plugin; nothing loads remotely.
 		wp_register_style( 'feedivo-layouts', FEEDIVO_PLUGIN_URL . 'assets/css/feed-layouts.css', array(), FEEDIVO_VERSION );
 		wp_register_style( 'feedivo', FEEDIVO_PLUGIN_URL . 'assets/css/feedivo.css', array( 'feedivo-layouts' ), FEEDIVO_VERSION );
 		wp_register_script( 'feedivo-frontend', FEEDIVO_PLUGIN_URL . 'assets/js/feed-frontend.js', array(), FEEDIVO_VERSION, true );
 		wp_register_script( 'feedivo', FEEDIVO_PLUGIN_URL . 'assets/js/feedivo.js', array( 'feedivo-frontend' ), FEEDIVO_VERSION, true );
-		// The i18n table is read by both scripts (feed-frontend.js falls back
-		// to German defaults when it is absent, e.g. in the web widget).
+		// Read by both scripts.
 		wp_localize_script(
 			'feedivo-frontend',
 			'feedivoFront',
 			array(
 				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
 				'nonce'   => wp_create_nonce( 'feedivo_front' ),
-				// Fallback URLs for the self-heal in feedivo.js (re-adds the
-				// styles when an optimizer stripped them from the page).
+				// Used by feedivo.js when the styles were stripped.
 				'cssUrls' => array(
 					add_query_arg( 'ver', FEEDIVO_VERSION, FEEDIVO_PLUGIN_URL . 'assets/css/feed-layouts.css' ),
 					add_query_arg( 'ver', FEEDIVO_VERSION, FEEDIVO_PLUGIN_URL . 'assets/css/feedivo.css' ),
@@ -69,10 +64,8 @@ final class Feedivo_Frontend {
 	}
 
 	/**
-	 * Marks the Feedivo styles as off-limits for optimization plugins.
-	 * `data-noptimize` (Autoptimize), `data-no-optimize` (LiteSpeed Cache) and
-	 * `data-no-minify` (WP Rocket) are each honoured by their plugin and
-	 * ignored by everyone else.
+	 * Marks the styles as off-limits for optimization plugins. Each attribute
+	 * is honoured by one of them and ignored by the rest.
 	 *
 	 * @param string $tag    Complete <link> tag.
 	 * @param string $handle Style handle.
@@ -123,9 +116,9 @@ final class Feedivo_Frontend {
 	}
 
 	/**
-	 * Single feed post: extra media + source footer around the caption. The
-	 * featured image stays the theme's job — injecting it here would double
-	 * it up. Filter `feedivo_singular_media`: 'extra' (default) | 'all' | 'none'.
+	 * Single feed post: extra media and a source footer around the caption.
+	 * The featured image stays the theme's job. Filter `feedivo_singular_media`:
+	 * 'extra' (default) | 'all' | 'none'.
 	 *
 	 * @param string $content Post content (the synced caption).
 	 * @return string
@@ -164,8 +157,7 @@ final class Feedivo_Frontend {
 
 		$embed = (string) ( $data['embed'] ?? '' );
 		if ( 'video' === $type && '' !== $embed ) {
-			// Click-to-load facade: no external request before the click;
-			// feed-frontend.js swaps in the player iframe.
+			// Click-to-load facade: no external request before the click.
 			$media .= sprintf(
 				'<a class="feedivo-embed-facade" href="%s" target="_blank" rel="noopener noreferrer" data-feedivo-embed="%s" data-feedivo-embed-title="%s">%s<span class="feedivo-embed-play" aria-hidden="true">&#9658;</span><span class="screen-reader-text">%s</span></a>',
 				esc_url( '' !== $permalink ? $permalink : $embed ),
@@ -187,7 +179,7 @@ final class Feedivo_Frontend {
 			$footer .= '<span class="feedivo-single-author">@' . esc_html( $author ) . '</span> ';
 		}
 		if ( '' !== $permalink && '' !== $platform ) {
-			// Brand spelling — ucfirst() alone would render "Youtube".
+			// ⚠ ucfirst() alone would render "Youtube".
 			$platform_label = 'youtube' === $platform ? 'YouTube' : ucfirst( $platform );
 			$footer .= sprintf(
 				'<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>',

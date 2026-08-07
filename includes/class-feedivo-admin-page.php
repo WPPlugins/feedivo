@@ -1,10 +1,10 @@
 <?php
 /**
- * Settings screen: connect via connection ID (one handshake per id), see
- * connection status, sync, disconnect one/all, purge.
+ * Settings screen: connect via connection ID, see connection status, sync,
+ * disconnect and purge.
  *
- * All state-changing actions go through admin-post.php and are gated by
- * authorize(): nonce first, then the manage_options capability.
+ * ⚠ Every state-changing action goes through admin-post.php and authorize():
+ * nonce first, then the manage_options capability.
  *
  * @package Feedivo
  */
@@ -510,10 +510,9 @@ final class Feedivo_Admin_Page {
 	}
 
 	/**
-	 * Verify each connection against the live API when the settings page is
-	 * opened, so a connection deleted or paused in Feedivo shows its real
-	 * state immediately instead of after the next cron sync. Throttled;
-	 * 'error' rows are skipped (a dead token only heals via handshake).
+	 * Check each connection against the API when the settings page is opened,
+	 * so its real state shows up right away. Throttled; 'error' rows are
+	 * skipped — a dead token only heals via a new handshake.
 	 */
 	private static function refresh_statuses() {
 		if ( get_transient( 'feedivo_status_checked' ) ) {

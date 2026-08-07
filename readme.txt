@@ -4,7 +4,7 @@ Tags: instagram, facebook, social feed, youtube, pinterest
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.15.1
+Stable tag: 1.15.2
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -106,6 +106,9 @@ Privacy Policy: https://feedivo.de/datenschutz
 
 == Changelog ==
 
+= 1.15.2 =
+* Feed styling now recovers from a wider range of caching and performance plugins.
+
 = 1.15.1 =
 * Feed display now also recovers when an optimization plugin alters the rules that control how many columns a feed shows, not only the ones behind the lightbox.
 
@@ -182,6 +185,9 @@ Privacy Policy: https://feedivo.de/datenschutz
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.15.2 =
+Recovers feed styling with more caching and performance plugins.
 
 = 1.15.1 =
 Improves automatic recovery when an optimization plugin alters feed layout rules.

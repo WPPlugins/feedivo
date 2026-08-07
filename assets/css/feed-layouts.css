@@ -25,6 +25,13 @@
  * config/feed_styles.php plus eine Regel hier.
  */
 
+/* Prüfmarke für das WordPress-Plugin. Der Selektor kommt in keinem Markup vor,
+   ein Optimierer mit „Remove unused CSS" verwirft die Regel also zwangsläufig.
+   Fehlt sie zur Laufzeit, wurde das Blatt beschnitten und das Plugin lädt es
+   nach. ⚠ Nicht entfernen und nicht in Markup verwenden — beides macht die
+   Selbstheilung wirkungslos. */
+.feedivo-css-marker { --feedivo-css: 1; }
+
 /* Gemeinsamer Rahmen aller Feed-Ausgaben. Er ist ein Query-Container: das
    Layout richtet sich nach SEINER Breite (Seitenleiste, schmale Spalte,
    Geräte-Vorschau) statt nach dem Viewport. */
@@ -125,7 +132,7 @@
    `contain`, ein anderes Element als `<button>` oder ein erzwungener Reflow
    (`display:none` und zurück) ändern daran etwas — der Mehrspalten-Pfad ist
    hier nicht zu retten. Ohne JS ist das hier ein gewöhnliches Raster; erst
-   `is-masonry` (app.js bzw. feed-frontend.js) versetzt die Kacheln über
+   `is-masonry` (per JS gesetzt) versetzt die Kacheln über
    berechnete Zeilen-Spans. */
 .feed-layout--masonry {
     display: grid !important;
@@ -151,7 +158,7 @@
 
 /* Nahtloses Masonry: der Abstand wird über den TOKEN genullt, nicht über die
    gap-Eigenschaft — der Zeilenabstand steckt im berechneten Span, und
-   app.js/feed-frontend.js lesen dafür columnGap aus. */
+   das JS liest dafür columnGap aus. */
 .feed-layout--masonry.feed-variant--seamless { --feed-gap: 0px; }
 .feed-layout--masonry.feed-variant--seamless .post-card { border-radius: 0 !important; }
 
@@ -348,7 +355,7 @@
    der Zoom funktioniert weiter. */
 .feed-aspect--original.feed-variant--cards .post-card__hover { display: none !important; }
 
-/* Beitragskarte (geteiltes Partial: views/partials/post_card.php) */
+/* Beitragskarte */
 .post-card {
     position: relative !important;
     display: block !important;
@@ -595,7 +602,7 @@ svg.bi {
     box-shadow: 0 1px 2px rgba(31, 41, 51, .05), 0 6px 18px rgba(31, 41, 51, .06) !important;
 }
 
-/* Liste (geteiltes Partial: views/partials/post_row.php) */
+/* Liste */
 .feed-layout--list {
     display: flex !important;
     flex-direction: column !important;
@@ -697,9 +704,8 @@ svg.bi {
    WordPress-Plugin und Web-Widget; Markup und Verhalten stehen in
    feed-frontend.js. Ab Desktop zwei Spalten: Medien links (2/3), scrollbare
    Details rechts (1/3), mobil gestapelt.
-   ⚠ Gegenstück ist die Bootstrap-Modal-Lightbox der App
-   (partials/post_lightbox.php und die #postLightbox-Regeln in app.css) —
-   Änderungen gehören in BEIDE. */
+   ⚠ Es gibt eine zweite Lightbox-Fassung als Bootstrap-Modal; Änderungen
+   gehören in BEIDE, sonst laufen die Darstellungen auseinander. */
 .feedivo-lightbox {
     position: fixed !important;
     inset: 0 !important;
@@ -947,9 +953,8 @@ body.feedivo-lightbox-open { overflow: hidden !important; }
     transition: none !important;
 }
 
-/* Branding-Hinweis „Bereitgestellt von Feedivo" unter öffentlichen Embeds
-   (Web-Widget und WordPress-Plugin). Im Free-Tarif immer an, Bezahltarife
-   können ihn je Feed abschalten (display.branding). */
+/* Branding-Hinweis unter öffentlichen Embeds; der Server entscheidet, ob er
+   gerendert wird. */
 .feedivo-branding {
     margin: .6rem 0 0;
     text-align: center;
@@ -969,9 +974,7 @@ body.feedivo-lightbox-open { overflow: hidden !important; }
 
 /* Markenfarben der Plattformen — die eine Quelle für App und Plugin.
    ⚠ Stehen bewusst ZULETZT: sie müssen gegen die gleich spezifischen
-   Ersatzhintergründe gewinnen (.post-card__chip, .feedivo-lightbox-badge).
-   Die Badges der Verknüpfungs-Typen stehen in app.css; das Plugin braucht sie
-   nie. */
+   Ersatzhintergründe gewinnen (.post-card__chip, .feedivo-lightbox-badge). */
 .badge-platform-instagram { background: linear-gradient(45deg, #f09433, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888) !important; }
 .badge-platform-facebook  { background: #1877f2 !important; }
 .badge-platform-threads   { background: #000000 !important; }

@@ -1,13 +1,10 @@
 <?php
 /**
- * Typed access to the plugin's options. All options are stored with
- * autoload=off — none of them are needed on every request.
+ * Typed access to the plugin's options; all are stored with autoload=off.
  *
- * A site can bind several Feedivo connections at once. Each carries its own
- * bearer token, so the connection is a map keyed by the connection UUID:
- *   feedivo_integrations = [ uuid => { token, name, status, connected_at, last_error } ]
- * status: 'active', 'paused' (by the owner's Feedivo plan) or 'error' (token
- * rotated/revoked/deleted → needs a new handshake).
+ * A site can bind several connections, each with its own token, so they are
+ * kept as a map keyed by connection UUID. A connection is 'active', 'paused'
+ * or 'error' (needs a new handshake).
  *
  * @package Feedivo
  */
@@ -97,9 +94,8 @@ final class Feedivo_Settings {
 	}
 
 	/**
-	 * Set a connection's connection status: 'active', 'paused' (by the
-	 * owner's Feedivo plan) or 'error' (token revoked/deleted — needs a new
-	 * handshake). No-op when nothing changes.
+	 * Set a connection's status: 'active', 'paused' or 'error'. No-op when
+	 * nothing changes.
 	 *
 	 * @param string $uuid    Connection UUID.
 	 * @param string $status  active|paused|error.
@@ -119,8 +115,8 @@ final class Feedivo_Settings {
 	}
 
 	/**
-	 * Record a transient failure without touching the status — a network blip
-	 * must not flag a healthy connection as broken.
+	 * ⚠ Record a failure without touching the status: a network blip must not
+	 * flag a healthy connection as broken.
 	 *
 	 * @param string $uuid    Connection UUID.
 	 * @param string $message Error message.

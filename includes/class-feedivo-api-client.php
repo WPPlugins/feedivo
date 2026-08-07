@@ -16,8 +16,7 @@ final class Feedivo_Api_Client {
 	const TIMEOUT = 15;
 
 	/**
-	 * Bind one connection to this site and receive its token. Tokens rotate
-	 * on every (re-)bind — the caller stores them.
+	 * Bind one connection to this site and receive its token.
 	 *
 	 * @param string $integration_id Connection ID (uuid) of the WordPress connection.
 	 * @return array|WP_Error Envelope; data.results = [{token, integration, feeds}].
@@ -45,8 +44,7 @@ final class Feedivo_Api_Client {
 	}
 
 	/**
-	 * Release this connection's binding on the Feedivo side (best-effort);
-	 * its token dies and it goes back to pending there.
+	 * Release this connection's binding (best-effort).
 	 *
 	 * @param string $token Bearer token of the connection to release.
 	 * @return array|WP_Error
