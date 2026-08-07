@@ -56,7 +56,8 @@ final class Feedivo_Renderer {
 
 		// Display modifiers, mirroring views/partials/feed_render.php (parity rule).
 		$extra_class = ( 'square' === $settings['corners'] ? ' feed-corners--square' : '' )
-			. ( $settings['hover'] ? '' : ' feed-hover--off' );
+			. ( $settings['hover'] ? '' : ' feed-hover--off' )
+			. ( $settings['peek'] ? ' feed-peek--on' : '' );
 		$style_attr = '--feed-cols:' . (int) $settings['columns'];
 		if ( '' !== $settings['accent'] ) {
 			$style_attr .= ';--feed-accent:' . $settings['accent'];
@@ -125,7 +126,7 @@ final class Feedivo_Renderer {
 	 *
 	 * @param WP_Term $term      Feed term.
 	 * @param array   $overrides Validated overrides.
-	 * @return array{style:string, columns:int, aspect:string, gap:string, limit:int, load_more:bool, autoplay:bool, corners:string, hover:bool, accent:string, components:array}
+	 * @return array{style:string, columns:int, aspect:string, gap:string, limit:int, load_more:bool, autoplay:bool, peek:bool, corners:string, hover:bool, accent:string, components:array}
 	 */
 	public function settings_for_term( WP_Term $term, array $overrides = array() ) {
 		$display = get_term_meta( $term->term_id, 'feedivo_display', true );
@@ -148,6 +149,9 @@ final class Feedivo_Renderer {
 			'limit'      => min( 50, max( 1, (int) ( $display['limit'] ?? 12 ) ) ),
 			'load_more'  => (bool) ( $display['load_more'] ?? true ),
 			'autoplay'   => (bool) ( $display['autoplay'] ?? true ),
+			// Carousels only: leave a slice of the next tile visible. Default
+			// false — a feed synced by an older plugin fits its tiles exactly.
+			'peek'       => (bool) ( $display['peek'] ?? false ),
 			'corners'    => ( $display['corners'] ?? 'rounded' ) === 'square' ? 'square' : 'rounded',
 			'hover'      => (bool) ( $display['hover'] ?? true ),
 			'accent'     => preg_match( '/^#[0-9a-f]{6}$/i', (string) ( $display['accent'] ?? '' ) )
@@ -498,6 +502,13 @@ final class Feedivo_Renderer {
 	 * Plain-text caption with line breaks preserved. ⚠ post_content is stored
 	 * wpautop'd — a bare wp_strip_all_tags() would collapse the breaks.
 	 *
+	 * ⚠ Character references MUST be decoded here: post_content is HTML, so
+	 * `&` is stored as `&amp;` and — when wp_posts is not utf8mb4 — WordPress
+	 * additionally stores every emoji as `&#x1f512;`. Stripping tags does not
+	 * decode either, so both would reach the card and the lightbox as literal
+	 * source text. Escaping happens at every consumer (esc_html / JSON), so
+	 * decoding here does not widen the output.
+	 *
 	 * @param WP_Post $post Synced post.
 	 * @return string
 	 */
@@ -506,7 +517,9 @@ final class Feedivo_Renderer {
 		$html = preg_replace( '/<br\s*\/?>/i', "\n", $html );
 		$html = preg_replace( '/<\/p>\s*<p[^>]*>/i', "\n\n", $html );
 
-		return trim( wp_strip_all_tags( $html ) );
+		$text = wp_strip_all_tags( $html );
+
+		return trim( html_entity_decode( $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
 	}
 
 	/**

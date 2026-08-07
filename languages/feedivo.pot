@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Feedivo 1.14.0\n"
+"Project-Id-Version: Feedivo 1.15.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/feedivo\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-08-06T21:15:49+00:00\n"
+"POT-Creation-Date: 2026-08-07T08:21:05+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: feedivo\n"
@@ -411,40 +411,40 @@ msgstr ""
 msgid "This feed is currently paused and not being updated."
 msgstr ""
 
-#: includes/class-feedivo-renderer.php:71
+#: includes/class-feedivo-renderer.php:72
 msgid "Load more"
 msgstr ""
 
-#: includes/class-feedivo-renderer.php:100
+#: includes/class-feedivo-renderer.php:101
 msgid "Provided by"
 msgstr ""
 
-#: includes/class-feedivo-renderer.php:401
-#: includes/class-feedivo-renderer.php:408
-#: includes/class-feedivo-renderer.php:538
+#: includes/class-feedivo-renderer.php:405
+#: includes/class-feedivo-renderer.php:412
+#: includes/class-feedivo-renderer.php:551
 msgid "View post"
 msgstr ""
 
 #. translators: lightbox timestamp format (PHP date), e.g. "d.m.Y, H:i \U\h\r" in German
-#: includes/class-feedivo-renderer.php:451
+#: includes/class-feedivo-renderer.php:455
 msgid "d.m.Y, H:i"
 msgstr ""
 
 #. translators: date format (PHP date) used in image alt text
-#: includes/class-feedivo-renderer.php:613
+#: includes/class-feedivo-renderer.php:626
 msgid "d.m.Y"
 msgstr ""
 
 #. translators: 1: platform name (e.g. Instagram), 2: date
 #. translators: 1: platform name, 2: date
-#: includes/class-feedivo-renderer.php:618
+#: includes/class-feedivo-renderer.php:631
 #: includes/class-feedivo-sync.php:537
 #, php-format
 msgid "%1$s post from %2$s"
 msgstr ""
 
 #. translators: %s: date
-#: includes/class-feedivo-renderer.php:625
+#: includes/class-feedivo-renderer.php:638
 #, php-format
 msgid "Post from %s"
 msgstr ""

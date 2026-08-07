@@ -4,7 +4,7 @@ Tags: instagram, facebook, social feed, youtube, pinterest
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.14.0
+Stable tag: 1.15.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -106,6 +106,12 @@ Privacy Policy: https://feedivo.de/datenschutz
 
 == Changelog ==
 
+= 1.15.0 =
+* Carousel feeds can now show a slice of the next tile, so visitors can see there is more to scroll. Switch it on per feed in your Feedivo account.
+
+= 1.14.1 =
+* Fixed emoji and special characters appearing as raw character codes instead of the actual character in captions on feed tiles and in the lightbox.
+
 = 1.14.0 =
 * Improved compatibility with caching and performance plugins.
 * Feed styling now recovers automatically when an optimization affects its display.
@@ -173,6 +179,12 @@ Privacy Policy: https://feedivo.de/datenschutz
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.15.0 =
+Adds the optional carousel peek: a slice of the next tile stays visible.
+
+= 1.14.1 =
+Fixes emoji showing as code in captions on feed tiles and in the lightbox.
 
 = 1.14.0 =
 Improves feed display on websites using caching or performance plugins.

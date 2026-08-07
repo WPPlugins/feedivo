@@ -18,8 +18,9 @@
  *               feed-aspect--<square|portrait|tall|landscape|original>
  *               feed-gap--<tight|normal|wide>" style="--feed-cols:N"> … </div>
  * Dazu optional: .feed-corners--square (eckige Karten), .feed-hover--off
- * (kein Zoom/Anheben), data-feed-autoplay="off" (Karussell ohne Automatik)
- * und --feed-accent als Inline-Token (Akzentfarbe je Feed).
+ * (kein Zoom/Anheben), .feed-peek--on (Karussell schneidet die nächste Kachel
+ * an), data-feed-autoplay="off" (Karussell ohne Automatik) und --feed-accent
+ * als Inline-Token (Akzentfarbe je Feed).
  * Familien: grid · masonry · list · carousel. Ein neuer Stil = eine Zeile in
  * config/feed_styles.php plus eine Regel hier.
  */
@@ -66,6 +67,10 @@
 .feed-layout {
     --feed-cols: 4;
     --feed-gap: 10px;
+    /* Breite des angeschnittenen Streifens der nächsten Karussell-Kachel.
+       0 heißt: es passen genau --feed-cols Kacheln, nichts wird beschnitten.
+       Gesetzt wird der Wert allein von .feed-peek--on. */
+    --feed-peek: 0px;
     --feed-radius: 12px;
     --feed-bg: #e9eef0;
     --feed-card-bg: #fff;
@@ -164,9 +169,20 @@
 }
 .feed-layout--carousel::-webkit-scrollbar { display: none !important; }
 .feed-layout--carousel .post-card {
-    flex: 0 0 calc((100% - (var(--feed-cols) - 1) * var(--feed-gap)) / var(--feed-cols)) !important;
+    flex: 0 0 calc((100% - (var(--feed-cols) - 1) * var(--feed-gap) - var(--feed-peek)) / var(--feed-cols)) !important;
     scroll-snap-align: start !important;
 }
+
+/* Anschnitt: die Kacheln werden um denselben Betrag schmaler, sodass am
+   rechten Rand ein Streifen der nächsten sichtbar bleibt — der Hinweis, dass
+   sich der Streifen weiterschieben lässt. Der Betrag ist bewusst fest und
+   keine Kachel-Quote: bei sechs Spalten wäre ein Drittel Kachel ein Krümel,
+   bei einer Spalte die halbe Ansicht.
+   ⚠ Der Anschnitt steckt AUSSCHLIESSLICH im Token, nicht in einer eigenen
+   flex-basis-Regel — sonst überholte er die Breakpoint- und Varianten-Regeln
+   unten (gleiche Spezifität, spätere Quelle) und zerlegte Filmstreifen und
+   Bühne. Die zwei Klassen schlagen die Token-Deklaration oben. */
+.feed-layout.feed-peek--on { --feed-peek: 3.25rem; }
 
 .feed-carousel-arrow {
     position: absolute !important;
@@ -192,11 +208,12 @@
 .feed-carousel-arrow[hidden] { display: none !important; }
 .feed-carousel-prev { left: .4rem !important; }
 .feed-carousel-next { right: .4rem !important; }
+/* Schmaler Container: genau eine Kachel, abzüglich des Anschnitts. */
 @container feedivo (max-width: 540px) {
-    .feed-layout--carousel .post-card { flex-basis: 70% !important; }
+    .feed-layout--carousel .post-card { flex-basis: calc(100% - var(--feed-peek)) !important; }
 }
 .feed-layout--carousel.feed-variant--hero .post-card {
-    flex-basis: min(80%, 520px) !important;
+    flex-basis: min(calc(100% - var(--feed-peek)), 520px) !important;
 }
 
 /* Karten-Variante im Karussell: der Track beschneidet senkrecht, deshalb
@@ -244,7 +261,7 @@
     .feed-layout--grid    { grid-template-columns: repeat(calc(var(--feed-cols) - 1), minmax(0, 1fr)) !important; }
     .feed-layout--masonry { grid-template-columns: repeat(calc(var(--feed-cols) - 1), minmax(0, 1fr)) !important; }
     .feed-layout--carousel .post-card {
-        flex-basis: calc((100% - (var(--feed-cols) - 2) * var(--feed-gap)) / (var(--feed-cols) - 1)) !important;
+        flex-basis: calc((100% - (var(--feed-cols) - 2) * var(--feed-gap) - var(--feed-peek)) / (var(--feed-cols) - 1)) !important;
     }
 }
 
