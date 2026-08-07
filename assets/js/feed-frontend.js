@@ -1,20 +1,15 @@
 /**
- * Feedivo Feed-Frontend — die EINE abhängigkeitsfreie Lightbox samt Karussell
- * für alle Embed-Kontexte: WordPress-Plugin (von bin/build-plugin.sh kopiert,
- * eingebunden als 'feedivo-frontend') und Web-Widget (von widget.js injiziert).
+ * Feedivo Feed-Frontend — Lightbox und Karussell für eingebettete Feeds, ohne
+ * Abhängigkeiten. Eingebunden vom WordPress-Plugin und vom Web-Widget.
+ *
  * Die Lightbox öffnet an jedem Element mit [data-feedivo-lightbox] und liest den
- * eingebetteten JSON-Block der Karte (<script type="application/json"
- * class="feedivo-post">: media, thumbnail, video, embed, type, platform,
- * caption, date, permalink, gallery[]). `embed` ist die externe Player-URL
- * (youtube-nocookie): der iframe entsteht erst beim Öffnen, der Karten-Klick ist
- * die Einwilligung. Das Markup wird bewusst hier in JS gebaut — Host-Seiten
- * haben keine Server-Vorlage.
+ * JSON-Block der Karte (<script type="application/json" class="feedivo-post">).
+ * Trägt ein Beitrag eine Player-URL (`embed`), entsteht der iframe erst beim
+ * Öffnen — der Klick auf die Karte ist die Einwilligung. Das Markup wird hier in
+ * JS gebaut: Host-Seiten haben keine Server-Vorlage.
  *
- * ⚠ Daneben gibt es eine zweite Lightbox-Fassung als Bootstrap-Modal.
- * Änderungen gehören in BEIDE, sonst laufen die Darstellungen auseinander.
- *
- * i18n: deutsche Vorgaben; das WordPress-Plugin überschreibt sie per
- * wp_localize_script (window.feedivoFront.i18n).
+ * i18n: deutsche Vorgaben, vom WordPress-Plugin per wp_localize_script
+ * überschrieben (window.feedivoFront.i18n).
  */
 (function () {
 	'use strict';
@@ -32,8 +27,13 @@
 	var gallery = { urls: [], index: 0, alt: '' };
 	var lastFocus = null;
 
-	// Marken-Glyphen inline: Host-Seiten haben keine Icon-Schrift. Es sind die
-	// Pfade der Bootstrap Icons, damit der Chip exakt wie in der App aussieht.
+	// Karussell: Ruhezeit zwischen zwei Schritten, Handpause nach einem
+	// Eingriff, Toleranz gegen Sub-Pixel-Reste an den Ausrichtpunkten.
+	var CAROUSEL_INTERVAL = 4500;
+	var CAROUSEL_HOLD = 7000;
+	var SNAP_EDGE = 2;
+
+	// Marken-Glyphen inline: Host-Seiten haben keine Icon-Schrift.
 	var PLATFORM_ICONS = {
 		instagram: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C5.829 0 5.556.01 4.703.048 3.85.088 3.269.222 2.76.42a3.9 3.9 0 0 0-1.417.923A3.9 3.9 0 0 0 .42 2.76C.222 3.268.087 3.85.048 4.7.01 5.555 0 5.827 0 8.001c0 2.172.01 2.444.048 3.297.04.852.174 1.433.372 1.942.205.526.478.972.923 1.417.444.445.89.719 1.416.923.51.198 1.09.333 1.942.372C5.555 15.99 5.827 16 8 16s2.444-.01 3.298-.048c.851-.04 1.434-.174 1.943-.372a3.9 3.9 0 0 0 1.416-.923c.445-.445.718-.891.923-1.417.197-.509.332-1.09.372-1.942C15.99 10.445 16 10.173 16 8s-.01-2.445-.048-3.299c-.04-.851-.175-1.433-.372-1.941a3.9 3.9 0 0 0-.923-1.417A3.9 3.9 0 0 0 13.24.42c-.51-.198-1.092-.333-1.943-.372C10.443.01 10.172 0 7.998 0zm-.717 1.442h.718c2.136 0 2.389.007 3.232.046.78.035 1.204.166 1.486.275.373.145.64.319.92.599s.453.546.598.92c.11.281.24.705.275 1.485.039.843.047 1.096.047 3.231s-.008 2.389-.047 3.232c-.035.78-.166 1.203-.275 1.485a2.5 2.5 0 0 1-.599.919c-.28.28-.546.453-.92.598-.28.11-.704.24-1.485.276-.843.038-1.096.047-3.232.047s-2.39-.009-3.233-.047c-.78-.036-1.203-.166-1.485-.276a2.5 2.5 0 0 1-.92-.598 2.5 2.5 0 0 1-.6-.92c-.109-.281-.24-.705-.275-1.485-.038-.843-.046-1.096-.046-3.233s.008-2.388.046-3.231c.036-.78.166-1.204.276-1.486.145-.373.319-.64.599-.92s.546-.453.92-.598c.282-.11.705-.24 1.485-.276.738-.034 1.024-.044 2.515-.045zm4.988 1.328a.96.96 0 1 0 0 1.92.96.96 0 0 0 0-1.92m-4.27 1.122a4.109 4.109 0 1 0 0 8.217 4.109 4.109 0 0 0 0-8.217m0 1.441a2.667 2.667 0 1 1 0 5.334 2.667 2.667 0 0 1 0-5.334"/></svg>',
 		facebook: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M16 8.049c0-4.446-3.582-8.05-8-8.05C3.58 0-.002 3.603-.002 8.05c0 4.017 2.926 7.347 6.75 7.951v-5.625h-2.03V8.05H6.75V6.275c0-2.017 1.195-3.131 3.022-3.131.876 0 1.791.157 1.791.157v1.98h-1.009c-.993 0-1.303.621-1.303 1.258v1.51h2.218l-.354 2.326H9.25V16c3.824-.604 6.75-3.934 6.75-7.951"/></svg>',
@@ -49,9 +49,8 @@
 		return platform ? platform.charAt(0).toUpperCase() + platform.slice(1) : '';
 	}
 
-	/* Eingebetteter JSON-Block einer Karte. Listenzeilen führen genau EINEN
-	   Block, im Medien-Auslöser; „Beitrag anzeigen" löst ihn über die
-	   umschließende .post-row auf. */
+	/* JSON-Block einer Karte. Listenzeilen führen genau EINEN Block, im
+	   Medien-Auslöser; alles andere in der Zeile löst ihn über .post-row auf. */
 	function cardPayload(card) {
 		var el = card.querySelector('script.feedivo-post');
 		if (!el && card.closest) {
@@ -174,8 +173,6 @@
 		box.querySelector('.feedivo-lightbox-count').hidden = !multiple;
 		renderGallery();
 
-		// Plattform-Badge; die Markenfarbe kommt aus .badge-platform-* in
-		// feed-layouts.css.
 		if (platform && PLATFORM_ICONS[platform]) {
 			badge.className = 'feedivo-lightbox-badge badge-platform-' + platform;
 			badge.innerHTML = PLATFORM_ICONS[platform] + '<span>' + label + '</span>';
@@ -188,10 +185,9 @@
 		caption.textContent = d.caption || '';
 		date.textContent = d.date || '';
 
-		// Embed-Beiträge (YouTube) laufen im fremden Player: der iframe wird
-		// erst jetzt injiziert, vor dem Klick lädt nichts. Zwischengespeicherte
-		// Videos laufen inline, sonst bleibt es beim Vorschaubild mit Link auf
-		// das Original.
+		// Embed-Beiträge laufen im fremden Player: der iframe wird erst jetzt
+		// injiziert, vor dem Klick lädt nichts. Eigene Videodateien laufen
+		// inline, sonst bleibt es beim Vorschaubild mit Link auf das Original.
 		var video = box.querySelector('.feedivo-lightbox-video');
 		var embedBox = box.querySelector('.feedivo-lightbox-embed');
 		var img = box.querySelector('img');
@@ -246,8 +242,6 @@
 			link.hidden = true;
 		}
 
-		// Fokus merken, Hintergrund-Scrollen sperren, Fokus in den Dialog
-		// setzen — gleiches Verhalten wie das Bootstrap-Modal in der App.
 		lastFocus = document.activeElement;
 		document.body.classList.add('feedivo-lightbox-open');
 		box.hidden = false;
@@ -270,12 +264,9 @@
 		lastFocus = null;
 	}
 
-	/* Masonry-Versatz.
-	   Das Raster steht im CSS, die Versetzung entsteht hier: jede Kachel spannt
-	   so viele 1px-Zeilen, wie sie hoch ist. Ohne JS bleibt ein gewöhnliches
-	   Raster stehen — nichts überlappt.
-	   ⚠ Es gibt eine zweite Fassung dieser Funktion; beide ändern. Und nicht
-	   zu column-count zurückbauen: WebKit malt dort nur die erste Spalte. */
+	/* Masonry-Versatz. Das Raster steht im CSS, die Versetzung entsteht hier:
+	   jede Kachel spannt so viele 1px-Zeilen, wie sie hoch ist. Ohne JS bleibt
+	   ein gewöhnliches Raster stehen — nichts überlappt. */
 
 	function initMasonry(root) {
 		var scope = root || document;
@@ -323,32 +314,79 @@
 		});
 	}
 
-	/* Karussell-Slider (Pfeile + Automatik).
-	   ⚠ Es gibt eine zweite Fassung dieser Funktion; beide ändern. */
+	/* Karussell-Slider (Pfeile + Automatik) */
 
 	function initCarousels(root) {
 		var scope = root || document;
 		var tracks = scope.querySelectorAll('.feed-layout--carousel');
 		Array.prototype.forEach.call(tracks, function (track) {
-			if (track.getAttribute('data-carousel-on')) {
+			if (track.getAttribute('data-carousel-on') || !track.parentNode) {
 				return;
 			}
 			track.setAttribute('data-carousel-on', '1');
 
-			var wrap = track.closest('.feed-embed') || track.parentElement;
-			if (!wrap) {
-				return;
-			}
-			wrap.classList.add('feed-carousel');
+			// Eigene Hülle NUR um den Track: die Pfeile sitzen auf halber Höhe
+			// ihres Bezugselements und stünden an .feed-embed ausgerichtet zu
+			// tief (dort steht darunter noch der Hinweistext).
+			var wrap = document.createElement('div');
+			wrap.className = 'feed-carousel';
+			track.parentNode.insertBefore(wrap, track);
+			wrap.appendChild(track);
 
-			function gap() {
-				var s = getComputedStyle(track);
-				return parseFloat(s.columnGap || s.gap || '0') || 0;
+			var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+			var behavior = reduce ? 'auto' : 'smooth';
+			var direction = 1;
+			var lastFrom = -1;
+			var positions = null, counted = -1, measured = -1;
+
+			/* Die Ausrichtpunkte des Tracks als absolute scrollLeft-Werte.
+			   ⚠ Ziel eines Schrittes ist IMMER einer davon, nie eine gerechnete
+			   Distanz: der Track ist ein `scroll-snap-type: x mandatory`-
+			   Scroller und rückt jede Landung dazwischen nachträglich zurecht —
+			   bei ungleich breiten Kacheln sichtbar als Ruckeln. */
+			function snapPositions() {
+				var cards = track.querySelectorAll('.post-card');
+				// ⚠ Auch gegen scrollWidth prüfen: ändert sich die Kachelbreite,
+				// ohne dass der Track selbst die Größe wechselt, meldet der
+				// ResizeObserver nichts und der Zwischenspeicher hielte Ziele
+				// aus dem vorigen Layout fest.
+				if (positions && cards.length === counted && track.scrollWidth === measured) {
+					return positions;
+				}
+				counted = cards.length;
+				measured = track.scrollWidth;
+				var base = track.getBoundingClientRect().left;
+				var pos = track.scrollLeft;
+				var max = Math.max(0, track.scrollWidth - track.clientWidth);
+				var list = [];
+				Array.prototype.forEach.call(cards, function (card) {
+					var left = Math.round(Math.min(max, Math.max(0, pos + card.getBoundingClientRect().left - base)));
+					if (!list.length || left - list[list.length - 1] > SNAP_EDGE) {
+						list.push(left);
+					}
+				});
+				positions = list;
+				return list;
 			}
+
+			function snapTarget(dir) {
+				var list = snapPositions();
+				var pos = track.scrollLeft;
+				for (var i = 0; i < list.length; i++) {
+					var left = dir > 0 ? list[i] : list[list.length - 1 - i];
+					if (dir > 0 ? left > pos + SNAP_EDGE : left < pos - SNAP_EDGE) {
+						return left;
+					}
+				}
+				return null;
+			}
+
 			function step(dir) {
-				var card = track.querySelector('.post-card');
-				var dist = card ? card.getBoundingClientRect().width + gap() : track.clientWidth * 0.8;
-				track.scrollBy({ left: dir * dist, behavior: 'smooth' });
+				var target = snapTarget(dir);
+				if (target !== null) {
+					track.scrollTo({ left: target, behavior: behavior });
+				}
+				return target;
 			}
 
 			var prev = document.createElement('button');
@@ -364,31 +402,131 @@
 			wrap.appendChild(prev);
 			wrap.appendChild(next);
 
-			var paused = false, resume = null;
-			function holdOff() { paused = true; clearTimeout(resume); resume = setTimeout(function () { paused = false; }, 7000); }
-			prev.addEventListener('click', function () { step(-1); holdOff(); });
-			next.addEventListener('click', function () { step(1); holdOff(); });
-			wrap.addEventListener('mouseenter', function () { paused = true; });
-			wrap.addEventListener('mouseleave', function () { paused = false; });
+			function overflowing() { return track.scrollWidth > track.clientWidth + SNAP_EDGE; }
 
-			function overflowing() { return track.scrollWidth > track.clientWidth + 4; }
-			function updateArrows() { prev.hidden = next.hidden = !overflowing(); }
-			track.addEventListener('scroll', updateArrows, { passive: true });
-			setTimeout(updateArrows, 60);
+			function updateArrows() {
+				var on = overflowing();
+				prev.hidden = next.hidden = !on;
+				prev.disabled = !on || snapTarget(-1) === null;
+				next.disabled = !on || snapTarget(1) === null;
+			}
 
-			// Automatik nur, wenn der Feed sie nicht abgeschaltet hat und das
-			// System keine reduzierte Bewegung verlangt.
-			var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-			if (!reduce && track.getAttribute('data-feed-autoplay') !== 'off') {
-				var ticker = setInterval(function () {
-					if (!document.body.contains(track)) { clearInterval(ticker); return; }
-					if (paused || !overflowing()) { return; }
-					if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 4) {
-						track.scrollTo({ left: 0, behavior: 'smooth' });
-					} else {
-						step(1);
-					}
-				}, 4500);
+			// Auf einen Frame zusammengefasst: `scroll` feuert während einer
+			// weichen Bewegung fortlaufend, und die Pfeilprüfung liest Layout.
+			var queued = false;
+			function queueArrows() {
+				if (queued) { return; }
+				queued = true;
+				requestAnimationFrame(function () { queued = false; updateArrows(); });
+			}
+			function remeasure() { positions = null; queueArrows(); }
+
+			track.addEventListener('scroll', queueArrows, { passive: true });
+
+			var ro = null, io = null;
+			if (typeof ResizeObserver === 'function') {
+				ro = new ResizeObserver(remeasure);
+				ro.observe(track);
+			} else {
+				window.addEventListener('resize', remeasure);
+			}
+			// Bilder ohne reservierte Maße ändern die Trackbreite erst beim
+			// Laden — ohne das blieben die Pfeile auf langsamen Leitungen aus.
+			Array.prototype.forEach.call(track.querySelectorAll('img'), function (img) {
+				if (!img.complete) { img.addEventListener('load', remeasure); }
+			});
+			updateArrows();
+
+			/* Automatik: eine Kette aus Zeitgebern statt eines festen Intervalls
+			   — beim Fortsetzen beginnt die Ruhezeit dadurch neu. */
+			var timer = null;
+			var hovering = false;
+			var holdUntil = 0;
+			var onScreen = true;
+
+			function hold() { holdUntil = Date.now() + CAROUSEL_HOLD; }
+			function stop() { clearTimeout(timer); timer = null; }
+
+			function blocked() {
+				return hovering
+					|| !onScreen
+					|| document.hidden
+					|| Date.now() < holdUntil
+					|| document.body.classList.contains('feedivo-lightbox-open')
+					|| keyboardFocusInside()
+					|| !overflowing();
+			}
+
+			// Nur Tastaturfokus hält an: ein Mausklick auf einen Pfeil setzt den
+			// Fokus ebenfalls und hielte die Automatik sonst dauerhaft an.
+			function keyboardFocusInside() {
+				try {
+					return !!wrap.querySelector(':focus-visible');
+				} catch (e) {
+					return false;
+				}
+			}
+
+			/* Am Ende wird umgekehrt, statt in einem Zug zurückzulaufen: so
+			   bleibt jeder Schritt gleich weit und gleich schnell. */
+			function advance() {
+				var from = track.scrollLeft;
+				// Hat der vorige Schritt nichts bewegt, liegt am Rand ein
+				// Ausrichtpunkt, den der Browser nicht anfahren kann (mandatory
+				// snap zieht zurück) — dann umkehren statt auf der Stelle zu
+				// zappeln.
+				if (Math.abs(from - lastFrom) <= SNAP_EDGE) { direction = -direction; }
+				lastFrom = from;
+				if (step(direction) === null) {
+					direction = -direction;
+					step(direction);
+				}
+			}
+
+			function run() {
+				timer = null;
+				// Karussell aus dem DOM entfernt → Kette endet, Beobachter frei.
+				if (!document.body.contains(track)) {
+					if (ro) { ro.disconnect(); }
+					if (io) { io.disconnect(); }
+					return;
+				}
+				if (!blocked()) { advance(); }
+				timer = setTimeout(run, CAROUSEL_INTERVAL);
+			}
+
+			var autoplay = !reduce && track.getAttribute('data-feed-autoplay') !== 'off';
+			function resume() { if (autoplay && timer === null) { timer = setTimeout(run, CAROUSEL_INTERVAL); } }
+
+			prev.addEventListener('click', function () { step(-1); hold(); });
+			next.addEventListener('click', function () { step(1); hold(); });
+
+			// ⚠ Zeigerereignisse statt mouseenter: eine Berührung erzeugt ein
+			// mouseenter ohne je ein mouseleave — die Automatik stünde nach dem
+			// ersten Antippen für immer still.
+			wrap.addEventListener('pointerenter', function (event) {
+				if (event.pointerType === 'mouse') { hovering = true; stop(); }
+			});
+			wrap.addEventListener('pointerleave', function (event) {
+				if (event.pointerType === 'mouse') { hovering = false; resume(); }
+			});
+			// Eigenes Wischen, Ziehen und waagerechtes Rollen hält an; senkrechtes
+			// Rollen ist die Seite, nicht das Karussell.
+			track.addEventListener('pointerdown', hold);
+			track.addEventListener('touchstart', hold, { passive: true });
+			track.addEventListener('keydown', hold);
+			track.addEventListener('wheel', function (event) {
+				if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) { hold(); }
+			}, { passive: true });
+
+			if (autoplay) {
+				if (typeof IntersectionObserver === 'function') {
+					io = new IntersectionObserver(function (entries) {
+						onScreen = entries[entries.length - 1].isIntersecting;
+					});
+					io.observe(track);
+				}
+				timer = setTimeout(run, CAROUSEL_INTERVAL);
 			}
 		});
 	}
@@ -396,9 +534,9 @@
 	/* Delegierte Ereignisse + Start */
 
 	document.addEventListener('click', function (event) {
-		// Vorschaltbild für eingebettete Player (Einzelansicht im Plugin): der
-		// Klick tauscht den Link gegen den iframe und IST die Einwilligung.
-		// Ohne JS öffnet der Link schlicht das Original.
+		// Vorschaltbild für eingebettete Player: der Klick tauscht den Link
+		// gegen den iframe und IST die Einwilligung. Ohne JS öffnet der Link
+		// schlicht das Original.
 		var facade = event.target.closest && event.target.closest('[data-feedivo-embed]');
 		if (facade) {
 			event.preventDefault();

@@ -4,7 +4,7 @@ Tags: instagram, facebook, social feed, youtube, pinterest
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.15.2
+Stable tag: 1.15.3
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -95,16 +95,22 @@ This plugin connects your site to **Feedivo** (https://feedivo.de), a social med
 Your site contacts the Feedivo API at `https://feedivo.de` in these situations:
 
 * **When you connect your site** (pressing "Connect" on the settings page): your site sends the connection ID you entered, your site address and the plugin version. This binds the connection to your site and returns an access token. Feedivo stores the site address and plugin version so you can tell in your account which site a connection belongs to.
-* **When feeds are synced** (every five minutes in the background, and when you press "Sync now"): your site sends the access token and receives your feed settings and posts — captions, dates, links and media addresses — which are then stored locally on your site.
+* **When feeds are synced** (every five minutes in the background, and when you press "Sync now"): your site sends the access token and the plugin version, and receives your feed settings and posts — captions, dates, links and media addresses — which are then stored locally on your site. Feedivo stores the plugin version so your account shows the version your site is actually running.
 * **When media is downloaded** (during a sync): your site downloads the images and videos belonging to those posts into your own media library. From then on, visitors load them from your site only.
-* **When the settings page is opened** (at most once per minute): your site sends the access token to check whether each connection is still valid, so a connection removed or paused in Feedivo shows up here immediately.
-* **When you disconnect** (pressing "Disconnect"): your site sends the access token of that connection so the binding is released in your Feedivo account.
+* **When the settings page is opened** (at most once per minute): your site sends the access token and the plugin version to check whether each connection is still valid, so a connection removed or paused in Feedivo shows up here immediately.
+* **When you disconnect** (pressing "Disconnect"): your site sends the access token of that connection and the plugin version so the binding is released in your Feedivo account.
 
 Use of the service is subject to its terms and privacy policy:
 Terms of Service: https://feedivo.de/agb
 Privacy Policy: https://feedivo.de/datenschutz
 
 == Changelog ==
+
+= 1.15.3 =
+* Carousel feeds scroll more smoothly: each step now stops exactly on a post instead of landing between two.
+* Carousel autoplay pauses while the pointer rests on the feed, while a post is open, and while the feed is off screen.
+* Carousel arrows dim at the start and end of the feed.
+* The plugin now reports its version to Feedivo on every sync, so the connection overview in your Feedivo account stays current after an update.
 
 = 1.15.2 =
 * Feed styling now recovers from a wider range of caching and performance plugins.
@@ -185,6 +191,9 @@ Privacy Policy: https://feedivo.de/datenschutz
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.15.3 =
+Smoother carousel scrolling, autoplay pauses on hover, and accurate plugin version reporting.
 
 = 1.15.2 =
 Recovers feed styling with more caching and performance plugins.

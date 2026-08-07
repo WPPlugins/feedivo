@@ -1,8 +1,7 @@
 /**
- * Feedivo — geteilte Feed-Darstellung. DIE eine Quelle dafür, wie ein Feed und
- * seine Beitragskarten aussehen: von der App geladen UND beim Bauen wortgleich
- * ins WordPress-Plugin kopiert (bin/build-plugin.sh), damit Embeds identisch
- * aussehen.
+ * Feedivo — Darstellung eines Feeds und seiner Beitragskarten. Von der App
+ * geladen und mit dem WordPress-Plugin ausgeliefert, damit Embeds überall
+ * gleich aussehen.
  *
  * In sich geschlossen: ausschließlich --feed-*-Eigenschaften, keine
  * Bootstrap-Variablen — so rendert die Datei in jedem WordPress-Theme gleich.
@@ -21,27 +20,23 @@
  * (kein Zoom/Anheben), .feed-peek--on (Karussell schneidet die nächste Kachel
  * an), data-feed-autoplay="off" (Karussell ohne Automatik) und --feed-accent
  * als Inline-Token (Akzentfarbe je Feed).
- * Familien: grid · masonry · list · carousel. Ein neuer Stil = eine Zeile in
- * config/feed_styles.php plus eine Regel hier.
+ * Familien: grid · masonry · list · carousel.
  */
 
-/* Prüfmarke für das WordPress-Plugin. Der Selektor kommt in keinem Markup vor,
-   ein Optimierer mit „Remove unused CSS" verwirft die Regel also zwangsläufig.
-   Fehlt sie zur Laufzeit, wurde das Blatt beschnitten und das Plugin lädt es
-   nach. ⚠ Nicht entfernen und nicht in Markup verwenden — beides macht die
-   Selbstheilung wirkungslos. */
+/* Prüfmarke: Der Selektor kommt in keinem Markup vor. Fehlt die Regel zur
+   Laufzeit, wurde das Stylesheet beschnitten und wird nachgeladen.
+   ⚠ Nicht entfernen und nicht in Markup verwenden. */
 .feedivo-css-marker { --feedivo-css: 1; }
 
 /* Gemeinsamer Rahmen aller Feed-Ausgaben. Er ist ein Query-Container: das
-   Layout richtet sich nach SEINER Breite (Seitenleiste, schmale Spalte,
-   Geräte-Vorschau) statt nach dem Viewport. */
+   Layout richtet sich nach SEINER Breite (Seitenleiste, schmale Spalte) statt
+   nach dem Viewport. */
 .feed-embed {
     container-type: inline-size !important;
     container-name: feedivo !important;
 }
 
-/* Host-Seiten-Reset */
-/* Neutralisiert übliche Theme-Stile für Eigenschaften, die die Regeln unten
+/* Host-Seiten-Reset: neutralisiert übliche Theme-Stile für Eigenschaften, die die Regeln unten
    nicht selbst setzen (Bildrahmen, -radien, -schatten, box-sizing). Die
    Lightbox braucht einen eigenen Geltungsbereich: feed-frontend.js hängt sie
    an <body>, also außerhalb von .feed-embed. */
@@ -67,9 +62,9 @@
     box-shadow: none !important;
 }
 
-/* Design-Token, bewusst AUCH auf .feed-embed: widget.js und das Plugin hängen
-   den „Mehr laden"-Button an .feed-embed, also außerhalb von .feed-layout —
-   ohne die Token dort erbte er die Farben der Host-Seite. */
+/* Design-Token, bewusst AUCH auf .feed-embed: der „Mehr laden"-Button hängt
+   dort und damit außerhalb von .feed-layout — ohne die Token erbte er die
+   Farben der Host-Seite. */
 .feed-embed,
 .feed-layout {
     --feed-cols: 4;
@@ -98,7 +93,6 @@
 .feed-gap--normal { --feed-gap: 10px; }
 .feed-gap--wide   { --feed-gap: 22px; }
 
-/* Eckenstil je Feed: der Token wirkt überall, wo var(--feed-radius) gilt. */
 .feed-corners--square { --feed-radius: 0px; }
 
 /* Grid */
@@ -115,7 +109,7 @@
 
 /* Mosaik: quadratische Kacheln, jede siebte spannt 2×2. Das Verhältnis ist
    fest 1:1 — nur so gehen die Spans exakt auf (2 Zellen + 1 Abstand in beiden
-   Richtungen); der Builder bietet für diesen Stil kein Seitenverhältnis an. */
+   Richtungen). */
 .feed-layout--grid.feed-variant--mosaic { grid-auto-flow: dense !important; }
 .feed-layout--grid.feed-variant--mosaic .post-card { aspect-ratio: 1 / 1 !important; }
 .feed-layout--grid.feed-variant--mosaic .post-card:nth-child(7n + 1) {
@@ -124,16 +118,9 @@
 }
 
 /* Masonry (CSS-Grid; Kacheln behalten ihr natürliches Verhältnis) */
-/* ⚠ NICHT auf `column-count` zurückbauen. WebKit legt die Kacheln dort korrekt
-   aus — die Rechtecke stimmen —, malt aber nur die erste Spalte; alle weiteren
-   Spalten bleiben leer. Nachgewiesen in WebKit gegen die Live-Seite: Spalte 1
-   voll, Spalten 2 und 3 reines Weiss. Weder `will-change`/`translateZ` auf
-   Kachel oder Container noch `overflow`, `position`, `break-inside`,
-   `contain`, ein anderes Element als `<button>` oder ein erzwungener Reflow
-   (`display:none` und zurück) ändern daran etwas — der Mehrspalten-Pfad ist
-   hier nicht zu retten. Ohne JS ist das hier ein gewöhnliches Raster; erst
-   `is-masonry` (per JS gesetzt) versetzt die Kacheln über
-   berechnete Zeilen-Spans. */
+/* ⚠ NICHT auf `column-count` zurückbauen: WebKit malt dort nur die erste
+   Spalte. Ohne JS ist das hier ein gewöhnliches Raster; erst `is-masonry`
+   (per JS gesetzt) versetzt die Kacheln über berechnete Zeilen-Spans. */
 .feed-layout--masonry {
     display: grid !important;
     grid-template-columns: repeat(var(--feed-cols), minmax(0, 1fr)) !important;
@@ -152,7 +139,7 @@
     display: block !important;
     width: 100% !important;
     margin-bottom: 0 !important;
-    aspect-ratio: auto !important;        /* im Masonry gilt das Original */
+    aspect-ratio: auto !important;
 }
 .feed-layout--masonry .post-card > img { height: auto !important; }
 
@@ -180,15 +167,13 @@
     scroll-snap-align: start !important;
 }
 
-/* Anschnitt: die Kacheln werden um denselben Betrag schmaler, sodass am
-   rechten Rand ein Streifen der nächsten sichtbar bleibt — der Hinweis, dass
-   sich der Streifen weiterschieben lässt. Der Betrag ist bewusst fest und
-   keine Kachel-Quote: bei sechs Spalten wäre ein Drittel Kachel ein Krümel,
-   bei einer Spalte die halbe Ansicht.
+/* Anschnitt: die Kacheln werden um denselben Betrag schmaler, sodass am rechten
+   Rand ein Streifen der nächsten sichtbar bleibt — der Hinweis, dass sich der
+   Streifen weiterschieben lässt. Der Betrag ist fest und keine Kachel-Quote:
+   bei sechs Spalten wäre ein Drittel Kachel ein Krümel.
    ⚠ Der Anschnitt steckt AUSSCHLIESSLICH im Token, nicht in einer eigenen
-   flex-basis-Regel — sonst überholte er die Breakpoint- und Varianten-Regeln
-   unten (gleiche Spezifität, spätere Quelle) und zerlegte Filmstreifen und
-   Bühne. Die zwei Klassen schlagen die Token-Deklaration oben. */
+   flex-basis-Regel — die überholte bei gleicher Spezifität die Breakpoint- und
+   Varianten-Regeln unten und zerlegte Filmstreifen und Bühne. */
 .feed-layout.feed-peek--on { --feed-peek: 3.25rem; }
 
 .feed-carousel-arrow {
@@ -211,8 +196,11 @@
     cursor: pointer !important;
     transition: background-color .15s ease, opacity .15s ease !important;
 }
-.feed-carousel-arrow:hover { background: rgba(31, 41, 51, .8) !important; }
+.feed-carousel-arrow:hover:not(:disabled) { background: rgba(31, 41, 51, .8) !important; }
 .feed-carousel-arrow[hidden] { display: none !important; }
+/* Am Anfang bzw. Ende des Streifens: sichtbar, aber sichtbar wirkungslos —
+   ein verschwindender Pfeil ließe die Gegenseite springen. */
+.feed-carousel-arrow:disabled { opacity: .35 !important; cursor: default !important; }
 .feed-carousel-prev { left: .4rem !important; }
 .feed-carousel-next { right: .4rem !important; }
 /* Schmaler Container: genau eine Kachel, abzüglich des Anschnitts. */
@@ -281,11 +269,10 @@
 .feed-aspect--landscape .post-card { aspect-ratio: 16 / 9 !important; }
 .feed-aspect--original  .post-card { aspect-ratio: auto !important; }
 .feed-aspect--original  .post-card > img { height: auto !important; }
-/* ⚠ Masonry ignoriert das Seitenverhältnis IMMER: der Builder bietet es dort
-   nicht an, der gespeicherte Wert steht aber als Klasse am Container. Diese
-   Wiederholung steht bewusst NACH den .feed-aspect--*-Regeln — bei gleicher
-   Spezifität und !important gewinnt die spätere, sonst presste ein
-   gespeichertes „square" jede Masonry-Kachel ins Quadrat. */
+/* ⚠ Masonry ignoriert das Seitenverhältnis IMMER; die Klasse steht trotzdem am
+   Container. Diese Wiederholung gehört NACH die .feed-aspect--*-Regeln — bei
+   gleicher Spezifität und !important gewinnt die spätere, sonst presste
+   „square" jede Masonry-Kachel ins Quadrat. */
 .feed-layout--masonry .post-card { aspect-ratio: auto !important; }
 .feed-layout--masonry .post-card > img { height: auto !important; }
 
@@ -371,7 +358,7 @@
     transition: box-shadow .18s ease, transform .18s ease !important;
     /* Karten sind <button>- bzw. <a>-Elemente: Button-Resets fremder Themes
        (etwa `button { white-space: nowrap }`) werden neutralisiert, damit Texte
-       umbrechen wie in der App. */
+       normal umbrechen. */
     white-space: normal !important;
     font-family: inherit !important;
     text-transform: none !important;
@@ -389,9 +376,8 @@
    werden neutralisiert. */
 a.post-card, a.post-row__media { text-decoration: none !important; color: inherit !important; }
 
-/* Inline-Glyphen der Bootstrap Icons (bi_svg() in der App, inline SVG im
-   Plugin-Renderer), exakt wie die Icon-Schrift dimensioniert: Karten brauchen
-   damit auf Host-Seiten keine Schrift — eine herkunftsfremde bräuchte CORS. */
+/* Inline-Glyphen, exakt wie eine Icon-Schrift dimensioniert: Karten brauchen
+   auf Host-Seiten damit keine Schrift — eine herkunftsfremde bräuchte CORS. */
 svg.bi {
     width: 1em !important;
     height: 1em !important;
@@ -474,7 +460,6 @@ svg.bi {
     padding: 2.5rem .75rem .65rem !important;
     text-align: left !important;
     color: #fff !important;
-    /* Weicher Verlauf über drei Stufen, damit keine harte Kante entsteht. */
     background: linear-gradient(to top, var(--feed-scrim) 0%, rgba(31, 41, 51, .42) 55%, rgba(31, 41, 51, 0) 100%) !important;
     pointer-events: none !important;
 }
@@ -511,9 +496,8 @@ svg.bi {
 }
 .post-card__tags .post-card__chip { position: static !important; }
 
-/* Dezenter „auch auf …"-Hinweis: dunkle Pille über dem Bild, in der Listenzeile
-   gedämpft im Fließtext. Die bearbeitbare Variante ist nur im Besitzer-Kontext
-   ein Auslöser zur Korrektur; Embeds rendern sie statisch. */
+/* „auch auf …"-Hinweis: Pille über dem Bild, in der Listenzeile gedämpft im
+   Fließtext. */
 .post-card__also {
     display: inline-flex !important;
     align-items: center !important;
@@ -547,11 +531,9 @@ svg.bi {
     background: rgba(31, 41, 51, .38) !important;
     opacity: 0 !important;
     transition: opacity .18s ease !important;
-    /* Rein optisch: darf keine Klicks schlucken, die dem bearbeitbaren
-       „auch auf"-Hinweis gelten. */
+    /* Rein optisch: darf keine Klicks schlucken. */
     pointer-events: none !important;
 }
-/* Milchige Aktions-Pille, die mit der Überlagerung nach oben einfährt. */
 .post-card__hover-pill {
     display: inline-flex !important;
     align-items: center !important;
@@ -679,7 +661,7 @@ svg.bi {
     aspect-ratio: 4 / 3 !important;
 }
 
-/* „Mehr laden" und Leerhinweis (geteilt von App und Plugin) */
+/* „Mehr laden" und Leerhinweis */
 .feed-loadmore-wrap { text-align: center !important; margin-top: 1.25rem !important; }
 /* ⚠ Fallback-Werte Pflicht: der Button hängt in .feed-embed, aber außerhalb
    von .feed-layout — eine ungültige Token-Referenz ließe border und color
@@ -700,12 +682,9 @@ svg.bi {
 /* Button-Resets fremder Themes neutralisieren, wie bei .post-card. */
 .feed-loadmore { text-transform: none !important; letter-spacing: normal !important; white-space: nowrap !important; }
 
-/* Embed-Lightbox (.feedivo-lightbox) — die EINE abhängigkeitsfreie Lightbox von
-   WordPress-Plugin und Web-Widget; Markup und Verhalten stehen in
+/* Lightbox (.feedivo-lightbox); Markup und Verhalten stehen in
    feed-frontend.js. Ab Desktop zwei Spalten: Medien links (2/3), scrollbare
-   Details rechts (1/3), mobil gestapelt.
-   ⚠ Es gibt eine zweite Lightbox-Fassung als Bootstrap-Modal; Änderungen
-   gehören in BEIDE, sonst laufen die Darstellungen auseinander. */
+   Details rechts (1/3), mobil gestapelt. */
 .feedivo-lightbox {
     position: fixed !important;
     inset: 0 !important;
@@ -718,7 +697,7 @@ svg.bi {
 }
 .feedivo-lightbox[hidden] { display: none !important; }
 /* Sperrt das Scrollen im Hintergrund, solange die Lightbox offen ist (JS setzt
-   die Klasse an <body>) — gleiches Verhalten wie das Modal in der App. */
+   die Klasse an <body>). */
 body.feedivo-lightbox-open { overflow: hidden !important; }
 
 .feedivo-lightbox-inner {
@@ -753,7 +732,7 @@ body.feedivo-lightbox-open { overflow: hidden !important; }
 .feedivo-lightbox-media > img[hidden],
 .feedivo-lightbox-media > video[hidden] { display: none !important; }
 
-/* Embed (YouTube-Player): 16:9-iframe statt <video>, per JS injiziert. */
+/* Externer Player: 16:9-iframe statt <video>, per JS injiziert. */
 .feedivo-lightbox-embed {
     width: 100% !important;
     aspect-ratio: 16 / 9 !important;
@@ -841,7 +820,6 @@ body.feedivo-lightbox-open { overflow: hidden !important; }
     color: var(--feed-text, #1f2933) !important;
 }
 
-/* Plattform-Badge; die Markenfarbe kommt aus .badge-platform-* weiter unten. */
 .feedivo-lightbox-badge {
     align-self: flex-start !important;
     display: inline-flex !important;
@@ -871,7 +849,6 @@ body.feedivo-lightbox-open { overflow: hidden !important; }
     color: var(--feed-muted, #6b7785) !important;
 }
 
-/* Permalink-Button, nachgebildet nach .btn-outline-primary der App. */
 .feedivo-lightbox-link {
     display: inline-flex !important;
     align-items: center !important;
@@ -890,7 +867,6 @@ body.feedivo-lightbox-open { overflow: hidden !important; }
 .feedivo-lightbox-link:hover { background: var(--feed-accent, #40b8a9) !important; color: #fff !important; }
 .feedivo-lightbox-link[hidden] { display: none !important; }
 
-/* Schließen-Button: weißer Kreis oben rechts, wie .btn-close in der App. */
 .feedivo-lightbox-close {
     position: absolute !important;
     top: .6rem !important;
@@ -912,7 +888,7 @@ body.feedivo-lightbox-open { overflow: hidden !important; }
 }
 
 /* Desktop: zwei Spalten mit einer gemeinsamen festen Höhe, nur die Details
-   scrollen. Das Verhältnis folgt dem Modal der App (col-md-8 / col-md-4). */
+   scrollen. */
 @media (min-width: 768px) {
     .feedivo-lightbox-inner {
         flex-direction: row !important;
@@ -926,12 +902,10 @@ body.feedivo-lightbox-open { overflow: hidden !important; }
     .feedivo-lightbox-details { flex: 1 1 0 !important; min-width: 0 !important; height: 100% !important; }
 }
 
-/* Emoji-Schutz. Das Emoji-Skript von WordPress (aktiv auf WP-Host-Seiten UND
-   unter dem Plugin; es beobachtet auch DOM-Änderungen, erwischt also ebenso
-   Widget-HTML) ersetzt Emoji in Bildunterschriften durch <img class="emoji">
-   bzw. <img class="wp-smiley"> INNERHALB unseres Markups. Sie werden hier auf
-   Textgröße festgenagelt — wie in WordPress' eigenem Emoji-CSS —, damit sie
-   unabhängig von der Stylesheet-Reihenfolge nie wie Beitragsmedien aussehen. */
+/* Emoji-Schutz: WordPress ersetzt Emoji in Bildunterschriften durch
+   <img class="emoji"> bzw. <img class="wp-smiley"> innerhalb unseres Markups
+   (auch nachträglich, per DOM-Beobachter). Sie werden hier auf Textgröße
+   festgenagelt, damit sie nie wie Beitragsmedien aussehen. */
 .feed-embed img.emoji,
 .feed-embed img.wp-smiley,
 .feedivo-lightbox img.emoji,
@@ -953,8 +927,7 @@ body.feedivo-lightbox-open { overflow: hidden !important; }
     transition: none !important;
 }
 
-/* Branding-Hinweis unter öffentlichen Embeds; der Server entscheidet, ob er
-   gerendert wird. */
+/* Hinweiszeile unter eingebetteten Feeds. */
 .feedivo-branding {
     margin: .6rem 0 0;
     text-align: center;
@@ -972,7 +945,7 @@ body.feedivo-lightbox-open { overflow: hidden !important; }
     opacity: 1;
 }
 
-/* Markenfarben der Plattformen — die eine Quelle für App und Plugin.
+/* Markenfarben der Plattformen.
    ⚠ Stehen bewusst ZULETZT: sie müssen gegen die gleich spezifischen
    Ersatzhintergründe gewinnen (.post-card__chip, .feedivo-lightbox-badge). */
 .badge-platform-instagram { background: linear-gradient(45deg, #f09433, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888) !important; }

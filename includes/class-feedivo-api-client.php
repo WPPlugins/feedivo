@@ -58,14 +58,29 @@ final class Feedivo_Api_Client {
 			$this->base_url() . '/api/v1/wordpress/disconnect',
 			array(
 				'timeout' => self::TIMEOUT,
-				'headers' => array(
-					'Authorization' => 'Bearer ' . $token,
-					'Accept'        => 'application/json',
-				),
+				'headers' => $this->auth_headers( $token ),
 			)
 		);
 
 		return $this->parse( $response );
+	}
+
+	/**
+	 * Headers for an authenticated call.
+	 *
+	 * The plugin version travels with every request, not just the handshake:
+	 * updates arrive from the plugin directory without one, so Feedivo would
+	 * otherwise keep showing the version installed on the day of connecting.
+	 *
+	 * @param string $token Bearer token of the connection.
+	 * @return array<string, string>
+	 */
+	private function auth_headers( string $token ) {
+		return array(
+			'Authorization'            => 'Bearer ' . $token,
+			'Accept'                   => 'application/json',
+			'X-Feedivo-Plugin-Version' => FEEDIVO_VERSION,
+		);
 	}
 
 	/**
@@ -131,10 +146,7 @@ final class Feedivo_Api_Client {
 			$this->base_url() . $path,
 			array(
 				'timeout' => $timeout,
-				'headers' => array(
-					'Authorization' => 'Bearer ' . $token,
-					'Accept'        => 'application/json',
-				),
+				'headers' => $this->auth_headers( $token ),
 			)
 		);
 
