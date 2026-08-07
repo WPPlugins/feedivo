@@ -4,7 +4,7 @@ Tags: instagram, facebook, social feed, youtube, pinterest
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.15.0
+Stable tag: 1.15.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -106,6 +106,9 @@ Privacy Policy: https://feedivo.de/datenschutz
 
 == Changelog ==
 
+= 1.15.1 =
+* Feed display now also recovers when an optimization plugin alters the rules that control how many columns a feed shows, not only the ones behind the lightbox.
+
 = 1.15.0 =
 * Carousel feeds can now show a slice of the next tile, so visitors can see there is more to scroll. Switch it on per feed in your Feedivo account.
 
@@ -179,6 +182,9 @@ Privacy Policy: https://feedivo.de/datenschutz
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.15.1 =
+Improves automatic recovery when an optimization plugin alters feed layout rules.
 
 = 1.15.0 =
 Adds the optional carousel peek: a slice of the next tile stays visible.

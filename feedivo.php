@@ -3,7 +3,7 @@
  * Plugin Name:       Feedivo
  * Plugin URI:        https://feedivo.de/wordpress
  * Description:       Show your Instagram, Facebook, Threads, Pinterest and YouTube feeds from your Feedivo account. Setup is one connection ID.
- * Version:           1.15.0
+ * Version:           1.15.1
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Feedivo
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'FEEDIVO_VERSION', '1.15.0' );
+define( 'FEEDIVO_VERSION', '1.15.1' );
 define( 'FEEDIVO_PLUGIN_FILE', __FILE__ );
 define( 'FEEDIVO_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FEEDIVO_PLUGIN_URL', plugin_dir_url( __FILE__ ) );

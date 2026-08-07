@@ -6,17 +6,22 @@
 
 	var settings = window.feedivoFront || { ajaxUrl: '', nonce: '', i18n: {} };
 
-	/* Self-heal against "remove unused CSS" optimizers: the lightbox markup
-	   only exists after a click, so its rules look unused and get stripped
-	   from the generated stylesheet. When the sentinel rule is missing, the
-	   stylesheets are re-added at runtime — links injected by JS are
-	   invisible to server-side HTML optimizers. */
-	function ensureStyles() {
-		var urls = settings.cssUrls || [];
-		if (!urls.length || !document.querySelector('.feed-embed, .feedivo-feed')) {
-			return;
-		}
+	/* Self-heal against "remove unused CSS" optimizers: rules for states the
+	   scanner never rendered look unused and get stripped from the generated
+	   stylesheet. Two probes, because the damage comes in two kinds — one
+	   sentinel would miss the other:
 
+	   - the lightbox only exists after a click, so its rules get dropped;
+	   - container queries get rewritten. Observed in the wild: `max-width`
+	     blocks emptied while their wrapper stayed, and the `min-width`
+	     wrapper removed outright, which leaves the tablet rule applying at
+	     every width and silently costs every carousel one column.
+
+	   When either probe fails the stylesheets are re-added at runtime — links
+	   injected by JS are invisible to server-side HTML optimizers. */
+
+	// The lightbox is a fixed-position overlay.
+	function lightboxIntact() {
 		var probe = document.createElement('div');
 		probe.className = 'feedivo-lightbox';
 		// Inline !important beats the stylesheet's `display: flex !important`,
@@ -25,7 +30,47 @@
 		document.body.appendChild(probe);
 		var intact = window.getComputedStyle(probe).position === 'fixed';
 		document.body.removeChild(probe);
-		if (intact) {
+		return intact;
+	}
+
+	/* Below 540px of container width a carousel shows exactly one tile, so the
+	   tile is as wide as its track — whatever the column count and gap. Every
+	   competing formula in the stylesheet yields a far smaller tile, so a
+	   mangled container query shows up as a width that is not the full track.
+	   Measured from the rendered box, not from flexBasis: browsers disagree on
+	   whether they resolve a percentage in the computed value. */
+	function layoutIntact() {
+		var width = 300;
+		var host = document.createElement('div');
+		host.className = 'feed-embed';
+		host.setAttribute('aria-hidden', 'true');
+		host.style.cssText = 'position:absolute!important;left:-9999px!important;top:0!important;'
+			+ 'width:' + width + 'px!important;pointer-events:none!important;';
+
+		var track = document.createElement('div');
+		track.className = 'feed-layout feed-layout--carousel feed-variant--tiles';
+		track.style.setProperty('--feed-cols', '4');
+		var card = document.createElement('div');
+		card.className = 'post-card';
+		track.appendChild(card);
+		host.appendChild(track);
+		document.body.appendChild(host);
+
+		// Without any of our CSS a plain div fills its parent and would pass on
+		// width alone — so the track has to be a flex container as well.
+		var isFlex = window.getComputedStyle(track).display === 'flex';
+		var intact = isFlex && Math.abs(card.getBoundingClientRect().width - width) < 2;
+		document.body.removeChild(host);
+		return intact;
+	}
+
+	function ensureStyles() {
+		var urls = settings.cssUrls || [];
+		if (!urls.length || !document.querySelector('.feed-embed, .feedivo-feed')) {
+			return;
+		}
+
+		if (lightboxIntact() && layoutIntact()) {
 			return;
 		}
 
