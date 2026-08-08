@@ -4,7 +4,7 @@ Tags: instagram, facebook, social feed, youtube, pinterest
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.15.3
+Stable tag: 1.15.4
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -106,6 +106,11 @@ Privacy Policy: https://feedivo.de/datenschutz
 
 == Changelog ==
 
+= 1.15.4 =
+* Video posts now embed a player only from YouTube; any other address offered for a player is ignored.
+* Disconnecting a connection takes effect immediately, even while a sync is running, and its access key is no longer kept in the sync state.
+* The confirmation prompts before removing synced content also work on websites that use a strict content security policy.
+
 = 1.15.3 =
 * Carousel feeds scroll more smoothly: each step now stops exactly on a post instead of landing between two.
 * Carousel autoplay pauses while the pointer rests on the feed, while a post is open, and while the feed is off screen.
@@ -191,6 +196,9 @@ Privacy Policy: https://feedivo.de/datenschutz
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.15.4 =
+Security hardening: player embeds are limited to YouTube, disconnecting takes effect at once, and the delete prompts work under a strict content security policy.
 
 = 1.15.3 =
 Smoother carousel scrolling, autoplay pauses on hover, and accurate plugin version reporting.

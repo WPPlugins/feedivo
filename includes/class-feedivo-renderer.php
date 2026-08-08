@@ -432,7 +432,7 @@ final class Feedivo_Renderer {
 			'media'     => (string) get_the_post_thumbnail_url( $post, 'large' ),
 			'thumbnail' => (string) get_the_post_thumbnail_url( $post, 'medium_large' ),
 			'video'     => $video_id ? (string) wp_get_attachment_url( $video_id ) : '',
-			'embed'     => (string) ( $data['embed'] ?? '' ),
+			'embed'     => Feedivo_Post_Type::safe_embed_url( (string) ( $data['embed'] ?? '' ) ),
 			'platform'  => (string) ( $data['platform'] ?? '' ),
 			'type'      => (string) ( $data['type'] ?? 'image' ),
 			'caption'   => $caption,

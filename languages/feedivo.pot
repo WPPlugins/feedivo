@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Feedivo 1.15.3\n"
+"Project-Id-Version: Feedivo 1.15.4\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/feedivo\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-08-07T21:20:32+00:00\n"
+"POT-Creation-Date: 2026-08-08T07:49:38+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: feedivo\n"
@@ -17,7 +17,7 @@ msgstr ""
 #. Plugin Name of the plugin
 #. Author of the plugin
 #: feedivo.php
-#: includes/class-feedivo-post-type.php:45
+#: includes/class-feedivo-post-type.php:48
 msgid "Feedivo"
 msgstr ""
 
@@ -40,267 +40,267 @@ msgstr ""
 msgid "Every 5 minutes (Feedivo)"
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:51
-#: includes/class-feedivo-admin-page.php:90
+#: includes/class-feedivo-admin-page.php:55
+#: includes/class-feedivo-admin-page.php:94
 msgid "Settings"
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:75
+#: includes/class-feedivo-admin-page.php:79
 msgid "Documentation"
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:80
+#: includes/class-feedivo-admin-page.php:84
 msgid "Support"
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:89
+#: includes/class-feedivo-admin-page.php:93
 msgid "Feedivo Settings"
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:211
+#: includes/class-feedivo-admin-page.php:234
 msgid "One or more connections to Feedivo are no longer valid (a token was revoked or another site connected with the same ID). Reconnect the affected ones below."
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:217
+#: includes/class-feedivo-admin-page.php:240
 msgid "Connect this site to Feedivo"
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:219
+#: includes/class-feedivo-admin-page.php:242
 msgid "New to Feedivo?"
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:220
+#: includes/class-feedivo-admin-page.php:243
 msgid "Create a free account, connect your social media channels and build the feed you want. Then return here with its connection ID."
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:223
-#: includes/class-feedivo-admin-page.php:266
+#: includes/class-feedivo-admin-page.php:246
+#: includes/class-feedivo-admin-page.php:289
 msgid "Create a free Feedivo account"
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:227
+#: includes/class-feedivo-admin-page.php:250
 msgid "Enter the connection ID shown on your WordPress connection's page in Feedivo. Everything else — feeds, filters, appearance — is managed in Feedivo."
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:237
+#: includes/class-feedivo-admin-page.php:260
 msgid "Danger zone"
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:238
+#: includes/class-feedivo-admin-page.php:261
 msgid "Removes every synced feed post, feed category and downloaded media file from this site but keeps the connection. Feedivo itself is not affected; the next sync re-imports everything."
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:240
+#: includes/class-feedivo-admin-page.php:263
 msgid "Really delete ALL synced posts and media from this site? This cannot be undone."
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:243
+#: includes/class-feedivo-admin-page.php:266
 msgid "Delete all synced data"
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:262
+#: includes/class-feedivo-admin-page.php:285
 msgid "Bring your social media posts into WordPress with Feedivo."
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:263
+#: includes/class-feedivo-admin-page.php:286
 msgid "Connect your social accounts in Feedivo, build the feed you want and add it here with one connection ID."
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:269
+#: includes/class-feedivo-admin-page.php:292
 msgid "Connect an existing Feedivo account"
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:283
+#: includes/class-feedivo-admin-page.php:306
 msgid "Connection ID"
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:287
+#: includes/class-feedivo-admin-page.php:310
 msgid "You find this ID on the WordPress connection's detail page in your Feedivo account. To connect another one later, simply enter its ID here as well."
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:288
+#: includes/class-feedivo-admin-page.php:311
 msgid "Connect"
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:302
+#: includes/class-feedivo-admin-page.php:325
 msgid "Connected connections"
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:306
+#: includes/class-feedivo-admin-page.php:329
 msgid "Connection"
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:307
+#: includes/class-feedivo-admin-page.php:330
 msgid "Status"
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:308
-#: includes/class-feedivo-admin-page.php:360
+#: includes/class-feedivo-admin-page.php:331
+#: includes/class-feedivo-admin-page.php:383
 msgid "Feeds"
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:319
+#: includes/class-feedivo-admin-page.php:342
 msgid "Active"
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:321
+#: includes/class-feedivo-admin-page.php:344
 msgid "Paused by plan"
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:323
+#: includes/class-feedivo-admin-page.php:346
 msgid "Needs reconnect"
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:329
+#: includes/class-feedivo-admin-page.php:352
 msgid "Disconnect this connection? Its feeds and their posts are removed from this site (posts shared with another connected feed are kept)."
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:333
+#: includes/class-feedivo-admin-page.php:356
 msgid "Disconnect"
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:341
+#: includes/class-feedivo-admin-page.php:364
 msgid "Add another connection"
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:346
+#: includes/class-feedivo-admin-page.php:369
 msgid "Disconnect ALL connections and remove all synced content from this site? This cannot be undone."
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:349
+#: includes/class-feedivo-admin-page.php:372
 msgid "Disconnect all connections"
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:365
+#: includes/class-feedivo-admin-page.php:388
 #: includes/class-feedivo-elementor-widget.php:49
 #: includes/class-feedivo-elementor-widget.php:57
 msgid "Feed"
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:366
+#: includes/class-feedivo-admin-page.php:389
 msgid "Posts"
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:367
+#: includes/class-feedivo-admin-page.php:390
 msgid "Shortcode"
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:381
+#: includes/class-feedivo-admin-page.php:404
 msgid "No feeds synced yet — the first sync is running or scheduled."
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:395
+#: includes/class-feedivo-admin-page.php:418
 msgid "Sync"
 msgstr ""
 
 #. translators: %s: sync phase
-#: includes/class-feedivo-admin-page.php:401
+#: includes/class-feedivo-admin-page.php:424
 #, php-format
 msgid "Sync in progress (phase: %s)."
 msgstr ""
 
 #. translators: 1: date/time, 2: number of posts
-#: includes/class-feedivo-admin-page.php:409
+#: includes/class-feedivo-admin-page.php:432
 #, php-format
 msgid "Last sync: %1$s (%2$d posts)."
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:415
+#: includes/class-feedivo-admin-page.php:438
 msgid "No sync has completed yet."
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:424
+#: includes/class-feedivo-admin-page.php:447
 msgid "Last sync reported problems:"
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:431
-#: includes/class-feedivo-admin-page.php:503
+#: includes/class-feedivo-admin-page.php:454
+#: includes/class-feedivo-admin-page.php:526
 msgid "Technical details"
 msgstr ""
 
 #. translators: %s: date/time of the next scheduled sync
-#: includes/class-feedivo-admin-page.php:445
+#: includes/class-feedivo-admin-page.php:468
 #, php-format
 msgid "Next automatic sync: %s. Feedivo syncs every 5 minutes via WP-Cron — on low-traffic sites consider a real system cron job for wp-cron.php."
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:449
+#: includes/class-feedivo-admin-page.php:472
 msgid "No automatic sync is scheduled — re-activate the plugin."
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:456
+#: includes/class-feedivo-admin-page.php:479
 msgid "Sync now"
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:478
+#: includes/class-feedivo-admin-page.php:501
 msgid "Connected to Feedivo. The first sync has been scheduled and will start shortly."
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:479
+#: includes/class-feedivo-admin-page.php:502
 msgid "Please enter a valid connection ID (you find it on the WordPress connection's page in Feedivo)."
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:480
+#: includes/class-feedivo-admin-page.php:503
 msgid "Connecting to Feedivo failed."
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:481
+#: includes/class-feedivo-admin-page.php:504
 msgid "Sync scheduled — it runs in the background and may take a few minutes."
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:482
+#: includes/class-feedivo-admin-page.php:505
 msgid "A sync is already running."
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:483
+#: includes/class-feedivo-admin-page.php:506
 #: includes/class-feedivo-api-client.php:54
 #: includes/class-feedivo-api-client.php:142
 msgid "Not connected to Feedivo yet."
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:484
+#: includes/class-feedivo-admin-page.php:507
 msgid "Connection disconnected — its content is being removed in the background."
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:485
+#: includes/class-feedivo-admin-page.php:508
 msgid "Disconnected. All synced content is being removed in the background."
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:486
+#: includes/class-feedivo-admin-page.php:509
 msgid "Deletion scheduled — all synced data is being removed in the background."
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:555
+#: includes/class-feedivo-admin-page.php:578
 msgid "Feedivo could not be reached — a network problem or the service was briefly unavailable. The next sync retries automatically."
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:559
+#: includes/class-feedivo-admin-page.php:582
 msgid "This connection ID is unknown. Check it on the WordPress connection's page in your Feedivo account."
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:562
+#: includes/class-feedivo-admin-page.php:585
 msgid "This connection is no longer authorized — it was deleted in Feedivo or another site connected with the same ID. Reconnect it with its connection ID, or disconnect it here."
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:565
+#: includes/class-feedivo-admin-page.php:588
 msgid "This connection is paused by the Feedivo plan — activate it in your plan selection or upgrade. Reconnecting does not help here."
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:569
+#: includes/class-feedivo-admin-page.php:592
 msgid "Too many requests at the moment — the next sync retries automatically."
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:574
+#: includes/class-feedivo-admin-page.php:597
 #: includes/class-feedivo-api-client.php:170
 #: includes/class-feedivo-sync.php:205
 msgid "Unexpected response from the Feedivo API."
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:578
+#: includes/class-feedivo-admin-page.php:601
 msgid "The request to Feedivo failed."
 msgstr ""
 
-#: includes/class-feedivo-admin-page.php:625
+#: includes/class-feedivo-admin-page.php:648
 msgid "You are not allowed to do this."
 msgstr ""
 
@@ -357,53 +357,53 @@ msgstr ""
 msgid "Watch video on the original platform"
 msgstr ""
 
-#: includes/class-feedivo-post-type.php:43
 #: includes/class-feedivo-post-type.php:46
+#: includes/class-feedivo-post-type.php:49
 msgid "Feed Posts"
 msgstr ""
 
-#: includes/class-feedivo-post-type.php:44
+#: includes/class-feedivo-post-type.php:47
 msgid "Feed Post"
 msgstr ""
 
-#: includes/class-feedivo-post-type.php:47
+#: includes/class-feedivo-post-type.php:50
 msgid "Search feed posts"
 msgstr ""
 
-#: includes/class-feedivo-post-type.php:48
+#: includes/class-feedivo-post-type.php:51
 msgid "No feed posts found. They appear automatically after the first sync."
 msgstr ""
 
-#: includes/class-feedivo-post-type.php:50
+#: includes/class-feedivo-post-type.php:53
 msgid "Social media posts synced from Feedivo."
 msgstr ""
 
-#: includes/class-feedivo-post-type.php:74
-#: includes/class-feedivo-post-type.php:76
+#: includes/class-feedivo-post-type.php:77
+#: includes/class-feedivo-post-type.php:79
 msgid "Feed Categories"
 msgstr ""
 
-#: includes/class-feedivo-post-type.php:75
+#: includes/class-feedivo-post-type.php:78
 msgid "Feed Category"
 msgstr ""
 
-#: includes/class-feedivo-post-type.php:78
+#: includes/class-feedivo-post-type.php:81
 msgid "One category per Feedivo feed — assigned automatically by the sync."
 msgstr ""
 
-#: includes/class-feedivo-post-type.php:138
+#: includes/class-feedivo-post-type.php:141
 msgid "Platform"
 msgstr ""
 
-#: includes/class-feedivo-post-type.php:139
+#: includes/class-feedivo-post-type.php:142
 msgid "Source"
 msgstr ""
 
-#: includes/class-feedivo-post-type.php:140
+#: includes/class-feedivo-post-type.php:143
 msgid "Date"
 msgstr ""
 
-#: includes/class-feedivo-post-type.php:159
+#: includes/class-feedivo-post-type.php:162
 msgid "View original"
 msgstr ""
 
@@ -438,7 +438,7 @@ msgstr ""
 #. translators: 1: platform name (e.g. Instagram), 2: date
 #. translators: 1: platform name, 2: date
 #: includes/class-feedivo-renderer.php:612
-#: includes/class-feedivo-sync.php:527
+#: includes/class-feedivo-sync.php:537
 #, php-format
 msgid "%1$s post from %2$s"
 msgstr ""
@@ -454,7 +454,7 @@ msgid "Feedivo: this feed is unknown on this site. Check the feed ID and whether
 msgstr ""
 
 #. translators: %s: feed UUID.
-#: includes/class-feedivo-sync.php:322
+#: includes/class-feedivo-sync.php:332
 #, php-format
 msgid "Feed %s: unexpected response from the Feedivo API."
 msgstr ""

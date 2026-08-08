@@ -17,8 +17,12 @@ final class Feedivo_Admin_Page {
 
 	const PAGE_SLUG = 'feedivo-settings';
 
+	/** @var string Hook suffix of the settings page, for the asset enqueue. */
+	private static $hook = '';
+
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'add_menu' ) );
+		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_assets' ) );
 		add_action( 'admin_post_feedivo_connect', array( __CLASS__, 'handle_connect' ) );
 		add_action( 'admin_post_feedivo_sync_now', array( __CLASS__, 'handle_sync_now' ) );
 		add_action( 'admin_post_feedivo_disconnect_integration', array( __CLASS__, 'handle_disconnect_integration' ) );
@@ -84,13 +88,32 @@ final class Feedivo_Admin_Page {
 	}
 
 	public static function add_menu() {
-		add_submenu_page(
+		self::$hook = (string) add_submenu_page(
 			'edit.php?post_type=' . Feedivo_Post_Type::POST_TYPE,
 			__( 'Feedivo Settings', 'feedivo' ),
 			__( 'Settings', 'feedivo' ),
 			'manage_options',
 			self::PAGE_SLUG,
 			array( __CLASS__, 'render' )
+		);
+	}
+
+	/**
+	 * The confirmation prompts of the destructive forms on this screen.
+	 *
+	 * @param string $hook Current admin page hook suffix.
+	 */
+	public static function enqueue_assets( $hook ) {
+		if ( '' === self::$hook || $hook !== self::$hook ) {
+			return;
+		}
+
+		wp_enqueue_script(
+			'feedivo-admin',
+			FEEDIVO_PLUGIN_URL . 'assets/js/feedivo-admin.js',
+			array(),
+			FEEDIVO_VERSION,
+			true
 		);
 	}
 
@@ -237,7 +260,7 @@ final class Feedivo_Admin_Page {
 				<h2><?php esc_html_e( 'Danger zone', 'feedivo' ); ?></h2>
 				<p><?php esc_html_e( 'Removes every synced feed post, feed category and downloaded media file from this site but keeps the connection. Feedivo itself is not affected; the next sync re-imports everything.', 'feedivo' ); ?></p>
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"
-					  onsubmit="return confirm( '<?php echo esc_js( __( 'Really delete ALL synced posts and media from this site? This cannot be undone.', 'feedivo' ) ); ?>' );">
+					  data-feedivo-confirm="<?php echo esc_attr__( 'Really delete ALL synced posts and media from this site? This cannot be undone.', 'feedivo' ); ?>">
 					<?php wp_nonce_field( 'feedivo_delete_data' ); ?>
 					<input type="hidden" name="action" value="feedivo_delete_data">
 					<?php submit_button( __( 'Delete all synced data', 'feedivo' ), 'delete', 'submit', false ); ?>
@@ -326,7 +349,7 @@ final class Feedivo_Admin_Page {
 							<td><?php echo esc_html( (string) ( $feed_counts[ $uuid ] ?? 0 ) ); ?></td>
 							<td>
 								<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"
-									  onsubmit="return confirm( '<?php echo esc_js( __( 'Disconnect this connection? Its feeds and their posts are removed from this site (posts shared with another connected feed are kept).', 'feedivo' ) ); ?>' );">
+									  data-feedivo-confirm="<?php echo esc_attr__( 'Disconnect this connection? Its feeds and their posts are removed from this site (posts shared with another connected feed are kept).', 'feedivo' ); ?>">
 									<?php wp_nonce_field( 'feedivo_disconnect_integration' ); ?>
 									<input type="hidden" name="action" value="feedivo_disconnect_integration">
 									<input type="hidden" name="feedivo_integration" value="<?php echo esc_attr( (string) $uuid ); ?>">
@@ -343,7 +366,7 @@ final class Feedivo_Admin_Page {
 
 			<hr>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline-block;"
-				  onsubmit="return confirm( '<?php echo esc_js( __( 'Disconnect ALL connections and remove all synced content from this site? This cannot be undone.', 'feedivo' ) ); ?>' );">
+				  data-feedivo-confirm="<?php echo esc_attr__( 'Disconnect ALL connections and remove all synced content from this site? This cannot be undone.', 'feedivo' ); ?>">
 				<?php wp_nonce_field( 'feedivo_disconnect' ); ?>
 				<input type="hidden" name="action" value="feedivo_disconnect">
 				<?php submit_button( __( 'Disconnect all connections', 'feedivo' ), 'secondary', 'submit', false ); ?>

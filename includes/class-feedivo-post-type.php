@@ -26,6 +26,9 @@ final class Feedivo_Post_Type {
 	const META_SOURCE_KEY = '_feedivo_source_key';
 	const META_PINNED     = '_feedivo_pinned';
 
+	/** Player hosts whose URLs may be framed on this site. */
+	const EMBED_HOSTS = array( 'www.youtube-nocookie.com', 'youtube-nocookie.com', 'www.youtube.com', 'youtube.com' );
+
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'register' ) );
 		add_action( 'init', array( __CLASS__, 'maybe_flush_rewrite_rules' ), 20 );
@@ -184,6 +187,24 @@ final class Feedivo_Post_Type {
 	 */
 	public static function merge_data( int $post_id, array $partial ) {
 		update_post_meta( $post_id, self::META_DATA, array_merge( self::get_data( $post_id ), $partial ) );
+	}
+
+	/**
+	 * An external player URL that may be framed — empty for every other host.
+	 *
+	 * ⚠ The value becomes an iframe src on the visitor's page, so the host is
+	 * checked on every read as well as on write: escaping filters the scheme,
+	 * not the origin, and a URL already stored is corrected without waiting for
+	 * a re-sync. Dropping it leaves the post with thumbnail and permalink.
+	 *
+	 * @param string $url Candidate player URL.
+	 * @return string
+	 */
+	public static function safe_embed_url( string $url ) {
+		$url  = esc_url_raw( $url );
+		$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
+
+		return in_array( $host, self::EMBED_HOSTS, true ) ? $url : '';
 	}
 
 	/**

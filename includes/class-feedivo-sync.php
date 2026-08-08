@@ -171,7 +171,7 @@ final class Feedivo_Sync {
 	private static function phase_feeds( array &$state, float $deadline ) {
 		$client = new Feedivo_Api_Client();
 
-		$succeeded = array(); // uuid => token.
+		$succeeded = array(); // Connection UUIDs whose feed list was fetched.
 		$returned  = array(); // uuid => [term_id, ...].
 		$union     = array(); // term_id => queue item.
 
@@ -209,8 +209,8 @@ final class Feedivo_Sync {
 			}
 
 			Feedivo_Settings::set_status( $uuid, 'active' );
-			$succeeded[ $uuid ] = $token;
-			$returned[ $uuid ]  = array();
+			$succeeded[]       = $uuid;
+			$returned[ $uuid ] = array();
 
 			foreach ( $feeds as $feed ) {
 				$term_id = self::sync_term( $feed, $state );
@@ -231,10 +231,12 @@ final class Feedivo_Sync {
 					$last_full    = (int) get_term_meta( $term_id, 'feedivo_full_sync_at', true );
 					$full         = $config_stamp !== $synced_stamp || $last_full < time() - self::FULL_SYNC_INTERVAL;
 
+					// ⚠ No token in the queue: it is resolved per step from the
+					// settings, so the state never holds a second copy of it and
+					// a connection disconnected mid-run stops being queried.
 					$union[ $term_id ] = array(
 						'uuid'         => (string) $feed['id'],
 						'term_id'      => $term_id,
-						'token'        => $token,
 						'integration'  => (string) $uuid,
 						'mode'         => $full ? 'full' : 'incremental',
 						'since'        => $full ? null : self::incremental_since( $term_id ),
@@ -258,7 +260,7 @@ final class Feedivo_Sync {
 				$term_id  = (int) $term_id;
 				$covering = self::covering( $term_id );
 
-				foreach ( $succeeded as $uuid => $token ) {
+				foreach ( $succeeded as $uuid ) {
 					$in = in_array( $term_id, $returned[ $uuid ], true );
 					if ( $in && ! in_array( $uuid, $covering, true ) ) {
 						$covering[] = $uuid;
@@ -295,9 +297,17 @@ final class Feedivo_Sync {
 				$state['current'] = array_shift( $state['queue'] );
 			}
 
-			$current  = $state['current'];
+			$current = $state['current'];
+
+			// The connection can be disconnected while a run is in flight.
+			$token = (string) ( Feedivo_Settings::integration( (string) $current['integration'] )['token'] ?? '' );
+			if ( '' === $token ) {
+				$state['current'] = null;
+				continue;
+			}
+
 			$envelope = $client->get_posts(
-				(string) $current['token'],
+				$token,
 				$current['uuid'],
 				$current['cursor'],
 				'incremental' === $current['mode'] ? $current['since'] : null,
@@ -564,7 +574,7 @@ final class Feedivo_Sync {
 				'author'    => (string) ( $api_post['author'] ?? '' ),
 				'hashtags'  => array_map( 'sanitize_text_field', (array) ( $api_post['hashtags'] ?? array() ) ),
 				// External player URL (YouTube) — no video file is sideloaded.
-				'embed'     => esc_url_raw( (string) ( $api_post['media'][0]['embed_url'] ?? '' ) ),
+				'embed'     => Feedivo_Post_Type::safe_embed_url( (string) ( $api_post['media'][0]['embed_url'] ?? '' ) ),
 			)
 		);
 

@@ -155,7 +155,7 @@ final class Feedivo_Frontend {
 			}
 		}
 
-		$embed = (string) ( $data['embed'] ?? '' );
+		$embed = Feedivo_Post_Type::safe_embed_url( (string) ( $data['embed'] ?? '' ) );
 		if ( 'video' === $type && '' !== $embed ) {
 			// Click-to-load facade: no external request before the click.
 			$media .= sprintf(
