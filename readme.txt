@@ -1,10 +1,10 @@
 === Feedivo ===
 Contributors: feedivo
 Tags: instagram, facebook, social feed, youtube, pinterest
-Requires at least: 6.0
+Requires at least: 6.3
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.15.4
+Stable tag: 1.16.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,9 +16,9 @@ Social media feeds should look good, load quickly and keep working without addin
 
 Feedivo collects your posts in the background and stores them on your own site, including images and videos. This gives your visitors a fast, dependable feed while keeping you in control of the content shown on your website.
 
-= Works with Elementor =
+= Works with the block editor and Elementor =
 
-The plugin ships an **Elementor widget**: drop *Feedivo Feed* onto the canvas, pick your feed, done. Building with the block editor or a classic theme instead? Use the shortcode `[feedivo feed="your-feed-id"]` — the settings page lists a ready-made one for every feed. Both render the same feed, and the appearance comes from Feedivo either way.
+In the block editor, add the **Feedivo Feed** block, pick your feed from the list and see it right on the canvas. Using Elementor? Drop the *Feedivo Feed* widget in instead. For classic themes and other page builders there is the shortcode `[feedivo feed="your-feed-id"]` — the settings page lists a ready-made one for every feed. All three render the same feed, and the appearance comes from Feedivo either way.
 
 = Five networks, one feed =
 
@@ -44,15 +44,16 @@ A Feedivo account. The service does the connecting, filtering and media handling
 1. Install and activate the plugin.
 2. In your Feedivo account, create a WordPress connection and copy its **connection ID** from the connection's page.
 3. In WordPress, go to **Feed Posts → Settings**, paste the ID and press **Connect**.
-4. The first sync starts within a minute. Afterwards, add a feed to any page with the ready-made shortcode listed on the settings page, or with the **Feedivo Feed** widget in Elementor.
+4. The first sync starts within a minute. Afterwards, add a feed to any page with the **Feedivo Feed** block, with the Elementor widget of the same name, or with the ready-made shortcode listed on the settings page.
 
 == Screenshots ==
 
 1. A feed on the front end: posts from Instagram, Facebook, Pinterest and Threads side by side, served from your own site.
 2. Clicking a post opens it in the built-in lightbox, with the caption, date and a link to the original.
-3. The Elementor widget: search for Feedivo, drag it in, pick a feed.
-4. The settings page after connecting: your connections, your feeds and the ready-made shortcode for each one.
-5. Synced posts in the WordPress admin, with their feed, network and a link to the original.
+3. The Feedivo Feed block in the block editor: pick a feed and see it right on the canvas, exactly as visitors will.
+4. The Elementor widget: search for Feedivo, drag it in, pick a feed.
+5. The settings page after connecting: your connections, your feeds and the ready-made shortcode for each one.
+6. Synced posts in the WordPress admin, with their feed, network and a link to the original.
 
 == Frequently Asked Questions ==
 
@@ -105,6 +106,12 @@ Terms of Service: https://feedivo.de/agb
 Privacy Policy: https://feedivo.de/datenschutz
 
 == Changelog ==
+
+= 1.16.0 =
+* New Feedivo Feed block for the block editor: pick a feed from the list and see it right on the canvas, no shortcode needed.
+* Block, Elementor widget and shortcode render the same feed, with the appearance you set in Feedivo.
+* Masonry feeds stay intact when more posts are loaded: newly added tiles now take their proper height instead of stacking onto the first row.
+* WordPress 6.3 or newer is now required.
 
 = 1.15.4 =
 * Video posts now embed a player only from YouTube; any other address offered for a player is ignored.
@@ -196,6 +203,9 @@ Privacy Policy: https://feedivo.de/datenschutz
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.16.0 =
+Adds a Feedivo Feed block for the block editor. Requires WordPress 6.3 or newer.
 
 = 1.15.4 =
 Security hardening: player embeds are limited to YouTube, disconnecting takes effect at once, and the delete prompts work under a strict content security policy.

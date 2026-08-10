@@ -19,7 +19,7 @@ final class Feedivo_Post_Type {
 	const REWRITE_OPTION  = 'feedivo_rewrite_version';
 	const REWRITE_VERSION = '2';
 
-	// ⚠ Display fields live in one serialized row; lookup key and pinned flag
+	// Display fields live in one serialized row; lookup key and pinned flag
 	// stay standalone because they are joined and ordered on in SQL.
 	const META_DATA       = '_feedivo_data';
 	const META_SEEN       = '_feedivo_seen';
@@ -191,11 +191,8 @@ final class Feedivo_Post_Type {
 
 	/**
 	 * An external player URL that may be framed — empty for every other host.
-	 *
-	 * ⚠ The value becomes an iframe src on the visitor's page, so the host is
-	 * checked on every read as well as on write: escaping filters the scheme,
-	 * not the origin, and a URL already stored is corrected without waiting for
-	 * a re-sync. Dropping it leaves the post with thumbnail and permalink.
+	 * The host is checked on read as well as on write, so a stored URL from an
+	 * unlisted host is dropped without waiting for a re-sync.
 	 *
 	 * @param string $url Candidate player URL.
 	 * @return string

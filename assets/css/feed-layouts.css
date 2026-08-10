@@ -3,14 +3,10 @@
  * geladen und mit dem WordPress-Plugin ausgeliefert, damit Embeds überall
  * gleich aussehen.
  *
- * In sich geschlossen: ausschließlich --feed-*-Eigenschaften, keine
- * Bootstrap-Variablen — so rendert die Datei in jedem WordPress-Theme gleich.
- *
- * ⚠ Gehärtet gegen Host-CSS: JEDE Deklaration trägt !important, weil Embeds
- * sich die Kaskade mit beliebigem Theme-CSS teilen (img { height: auto
- * !important }, Button-Resets, *-Selektoren …). Neue Regeln brauchen es ebenso.
- * NUR die --feed-*-Eigenschaften bleiben ungeflaggt: das inline
- * style="--feed-cols:N" am Container muss die Vorgaben hier schlagen können.
+ * In sich geschlossen: ausschließlich --feed-*-Eigenschaften, keine externen
+ * Variablen. Jede Deklaration trägt !important, damit Theme-CSS der Host-Seite
+ * sie nicht überschreibt; nur die --feed-*-Eigenschaften bleiben ungeflaggt,
+ * weil das Inline-Token am Container sie setzen können muss.
  *
  * Ein Feed-Container sieht so aus:
  *   <div class="feed-layout feed-layout--<family> feed-variant--<variant>
@@ -24,22 +20,20 @@
  */
 
 /* Prüfmarke: Der Selektor kommt in keinem Markup vor. Fehlt die Regel zur
-   Laufzeit, wurde das Stylesheet beschnitten und wird nachgeladen.
-   ⚠ Nicht entfernen und nicht in Markup verwenden. */
+   Laufzeit, wurde das Stylesheet beschnitten und wird nachgeladen. Nicht
+   entfernen und nicht in Markup verwenden. */
 .feedivo-css-marker { --feedivo-css: 1; }
 
-/* Gemeinsamer Rahmen aller Feed-Ausgaben. Er ist ein Query-Container: das
-   Layout richtet sich nach SEINER Breite (Seitenleiste, schmale Spalte) statt
-   nach dem Viewport. */
+/* Gemeinsamer Rahmen aller Feed-Ausgaben, zugleich Query-Container: das Layout
+   richtet sich nach seiner Breite, nicht nach dem Viewport. */
 .feed-embed {
     container-type: inline-size !important;
     container-name: feedivo !important;
 }
 
-/* Host-Seiten-Reset: neutralisiert übliche Theme-Stile für Eigenschaften, die die Regeln unten
-   nicht selbst setzen (Bildrahmen, -radien, -schatten, box-sizing). Die
-   Lightbox braucht einen eigenen Geltungsbereich: feed-frontend.js hängt sie
-   an <body>, also außerhalb von .feed-embed. */
+/* Reset gegen Theme-Stile für Eigenschaften, die die Regeln unten nicht selbst
+   setzen (Bildrahmen, -radien, -schatten, box-sizing). Die Lightbox hängt an
+   <body> und braucht deshalb einen eigenen Geltungsbereich. */
 .feed-embed,
 .feed-embed *,
 .feed-embed *::before,
@@ -62,16 +56,14 @@
     box-shadow: none !important;
 }
 
-/* Design-Token, bewusst AUCH auf .feed-embed: der „Mehr laden"-Button hängt
-   dort und damit außerhalb von .feed-layout — ohne die Token erbte er die
-   Farben der Host-Seite. */
+/* Design-Token, auch auf .feed-embed: der „Mehr laden"-Button hängt dort und
+   damit außerhalb von .feed-layout. */
 .feed-embed,
 .feed-layout {
     --feed-cols: 4;
     --feed-gap: 10px;
-    /* Breite des angeschnittenen Streifens der nächsten Karussell-Kachel.
-       0 heißt: es passen genau --feed-cols Kacheln, nichts wird beschnitten.
-       Gesetzt wird der Wert allein von .feed-peek--on. */
+    /* Breite des angeschnittenen Streifens der nächsten Karussell-Kachel;
+       0 heißt, es passen genau --feed-cols Kacheln. Gesetzt von .feed-peek--on. */
     --feed-peek: 0px;
     --feed-radius: 12px;
     --feed-bg: #e9eef0;
@@ -108,8 +100,7 @@
 .feed-layout--grid.feed-variant--seamless .post-card { border-radius: 0 !important; }
 
 /* Mosaik: quadratische Kacheln, jede siebte spannt 2×2. Das Verhältnis ist
-   fest 1:1 — nur so gehen die Spans exakt auf (2 Zellen + 1 Abstand in beiden
-   Richtungen). */
+   fest 1:1, damit die Spans aufgehen. */
 .feed-layout--grid.feed-variant--mosaic { grid-auto-flow: dense !important; }
 .feed-layout--grid.feed-variant--mosaic .post-card { aspect-ratio: 1 / 1 !important; }
 .feed-layout--grid.feed-variant--mosaic .post-card:nth-child(7n + 1) {
@@ -117,10 +108,9 @@
     grid-row: span 2 !important;
 }
 
-/* Masonry (CSS-Grid; Kacheln behalten ihr natürliches Verhältnis) */
-/* ⚠ NICHT auf `column-count` zurückbauen: WebKit malt dort nur die erste
-   Spalte. Ohne JS ist das hier ein gewöhnliches Raster; erst `is-masonry`
-   (per JS gesetzt) versetzt die Kacheln über berechnete Zeilen-Spans. */
+/* Masonry über CSS-Grid; Kacheln behalten ihr natürliches Verhältnis. Ohne JS
+   bleibt es ein gewöhnliches Raster, erst `is-masonry` versetzt die Kacheln
+   über berechnete Zeilen-Spans. */
 .feed-layout--masonry {
     display: grid !important;
     grid-template-columns: repeat(var(--feed-cols), minmax(0, 1fr)) !important;
@@ -130,7 +120,7 @@
 @container feedivo (max-width: 540px) {
     .feed-layout--masonry { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 }
-/* Der Zeilenabstand steckt im berechneten Span, sonst zählte er doppelt. */
+/* Der Zeilenabstand steckt im berechneten Span. */
 .feed-layout--masonry.is-masonry {
     grid-auto-rows: 1px !important;
     row-gap: 0 !important;
@@ -143,15 +133,12 @@
 }
 .feed-layout--masonry .post-card > img { height: auto !important; }
 
-/* Nahtloses Masonry: der Abstand wird über den TOKEN genullt, nicht über die
-   gap-Eigenschaft — der Zeilenabstand steckt im berechneten Span, und
-   das JS liest dafür columnGap aus. */
+/* Nahtloses Masonry: Abstand über den Token nullen, nicht über gap. */
 .feed-layout--masonry.feed-variant--seamless { --feed-gap: 0px; }
 .feed-layout--masonry.feed-variant--seamless .post-card { border-radius: 0 !important; }
 
-/* Karussell — Slider mit Pfeilen und Automatik. Beides setzt JS; der Track
-   selbst ist ein Snap-Scroller, damit Wischen und Ziehen weiter funktionieren
-   und keine Bildlaufleiste sichtbar wird. */
+/* Karussell: Snap-Scroller ohne sichtbare Bildlaufleiste; Pfeile und Automatik
+   setzt JS. */
 .feed-carousel { position: relative !important; }
 .feed-layout--carousel {
     display: flex !important;
@@ -167,13 +154,9 @@
     scroll-snap-align: start !important;
 }
 
-/* Anschnitt: die Kacheln werden um denselben Betrag schmaler, sodass am rechten
-   Rand ein Streifen der nächsten sichtbar bleibt — der Hinweis, dass sich der
-   Streifen weiterschieben lässt. Der Betrag ist fest und keine Kachel-Quote:
-   bei sechs Spalten wäre ein Drittel Kachel ein Krümel.
-   ⚠ Der Anschnitt steckt AUSSCHLIESSLICH im Token, nicht in einer eigenen
-   flex-basis-Regel — die überholte bei gleicher Spezifität die Breakpoint- und
-   Varianten-Regeln unten und zerlegte Filmstreifen und Bühne. */
+/* Anschnitt: die Kacheln werden um einen festen Betrag schmaler, sodass am
+   rechten Rand ein Streifen der nächsten sichtbar bleibt. Der Betrag steckt im
+   Token, nicht in einer eigenen flex-basis-Regel. */
 .feed-layout.feed-peek--on { --feed-peek: 3.25rem; }
 
 .feed-carousel-arrow {
@@ -198,8 +181,7 @@
 }
 .feed-carousel-arrow:hover:not(:disabled) { background: rgba(31, 41, 51, .8) !important; }
 .feed-carousel-arrow[hidden] { display: none !important; }
-/* Am Anfang bzw. Ende des Streifens: sichtbar, aber sichtbar wirkungslos —
-   ein verschwindender Pfeil ließe die Gegenseite springen. */
+/* Am Anfang und Ende des Streifens: sichtbar, aber wirkungslos. */
 .feed-carousel-arrow:disabled { opacity: .35 !important; cursor: default !important; }
 .feed-carousel-prev { left: .4rem !important; }
 .feed-carousel-next { right: .4rem !important; }
@@ -211,25 +193,21 @@
     flex-basis: min(calc(100% - var(--feed-peek)), 520px) !important;
 }
 
-/* Karten-Variante im Karussell: der Track beschneidet senkrecht, deshalb
-   entfällt das Anheben beim Überfahren (der Zoom bleibt) und der Track bekommt
-   etwas Polsterung, damit Haarlinien und Ruheschatten nicht abgeschnitten
-   werden. */
+/* Karten-Variante im Karussell: kein Anheben beim Überfahren, der Zoom bleibt;
+   Polsterung am Track für Haarlinien und Ruheschatten. */
 .feed-layout--carousel .post-card:hover { transform: none !important; box-shadow: none !important; }
 .feed-layout--carousel.feed-variant--cards { padding: 2px 2px 22px !important; }
 .feed-layout--carousel.feed-variant--cards .post-card:hover {
     box-shadow: 0 1px 2px rgba(31, 41, 51, .05), 0 6px 18px rgba(31, 41, 51, .06) !important;
 }
 
-/* Nahtloses Karussell: Token statt gap-Eigenschaft, denn die Kachelbreite
-   rechnet mit var(--feed-gap) — sonst blieben Lücken in der flex-basis. */
+/* Nahtloses Karussell: Abstand über den Token nullen, die Kachelbreite rechnet
+   mit var(--feed-gap). */
 .feed-layout--carousel.feed-variant--seamless { --feed-gap: 0px; }
 .feed-layout--carousel.feed-variant--seamless .post-card { border-radius: 0 !important; }
 
-/* Filmstreifen: feste Zeilenhöhe, die Breite folgt dem Medium — das
-   horizontale Gegenstück zum Masonry, ganz ohne gespeicherte Bildmaße.
-   max-width: none am Bild ist Pflicht: der Host-Reset (.feed-embed img)
-   setzt 100 %, und eine gebundene Breite bei erzwungener Höhe verzerrte. */
+/* Filmstreifen: feste Zeilenhöhe, die Breite folgt dem Medium. max-width: none
+   am Bild, sonst verzerrt der 100-%-Reset die erzwungene Höhe. */
 .feed-layout--carousel.feed-variant--strip { align-items: stretch !important; }
 .feed-layout--carousel.feed-variant--strip .post-card {
     flex: 0 0 auto !important;
@@ -263,21 +241,16 @@
 /* Seitenverhältnis (Grid und Karussell; Masonry bleibt immer im Original) */
 .feed-aspect--square    .post-card { aspect-ratio: 1 / 1 !important; }
 .feed-aspect--portrait  .post-card { aspect-ratio: 4 / 5 !important; }
-/* 9:16 trifft auch letterboxte Shorts-Thumbnails: der mittige cover-Ausschnitt
-   eines 16:9-Canvas ist genau der vertikale Frame. */
 .feed-aspect--tall      .post-card { aspect-ratio: 9 / 16 !important; }
 .feed-aspect--landscape .post-card { aspect-ratio: 16 / 9 !important; }
 .feed-aspect--original  .post-card { aspect-ratio: auto !important; }
 .feed-aspect--original  .post-card > img { height: auto !important; }
-/* ⚠ Masonry ignoriert das Seitenverhältnis IMMER; die Klasse steht trotzdem am
-   Container. Diese Wiederholung gehört NACH die .feed-aspect--*-Regeln — bei
-   gleicher Spezifität und !important gewinnt die spätere, sonst presste
-   „square" jede Masonry-Kachel ins Quadrat. */
+/* Masonry ignoriert das Seitenverhältnis. Diese Wiederholung steht nach den
+   .feed-aspect--*-Regeln, damit sie bei gleicher Spezifität gewinnt. */
 .feed-layout--masonry .post-card { aspect-ratio: auto !important; }
 .feed-layout--masonry .post-card > img { height: auto !important; }
 
-/* Karten-Variante — Bild oben, Text als geschlossene Karte darunter; gilt für
-   Grid und Masonry gleichermaßen. */
+/* Karten-Variante: Bild oben, Text als geschlossene Karte darunter. */
 .feed-variant--cards .post-card {
     aspect-ratio: auto !important;
     background: var(--feed-card-bg) !important;
@@ -294,9 +267,8 @@
 .feed-aspect--landscape.feed-variant--cards .post-card__placeholder { aspect-ratio: 16 / 9 !important; }
 .feed-aspect--original.feed-variant--cards .post-card > img,
 .feed-aspect--original.feed-variant--cards .post-card__placeholder { aspect-ratio: auto !important; }
-/* Textblock unter dem Bild: das Datum als kleine, gedämpfte Vorzeile, danach
-   Autor und Text mit Luft. Umsortiert wird nur per Flex — die DOM-Reihenfolge
-   Autor/Text/Datum bleibt dieselbe wie beim Verlauf über dem Bild. */
+/* Textblock unter dem Bild: Datum als Vorzeile, danach Autor und Text.
+   Umsortiert per Flex, die DOM-Reihenfolge bleibt Autor/Text/Datum. */
 .feed-variant--cards .post-card__scrim {
     position: static !important;
     display: flex !important;
@@ -322,10 +294,9 @@
     text-transform: uppercase !important;
     letter-spacing: .08em !important;
 }
-/* In der Karten-Variante bleibt JEDE Rückmeldung auf dem Bild: die Karte behält
-   ihren Ruheschatten, und die Überlagerung wird auf den Medienbereich begrenzt,
-   indem sie das aspect-ratio des Bildes nachbildet — in CSS kann sie die Höhe
-   des Geschwister-img nicht auslesen. */
+/* In der Karten-Variante bleibt die Rückmeldung auf dem Bild: die Karte behält
+   ihren Ruheschatten, die Überlagerung bildet das aspect-ratio des Bildes nach
+   und bleibt damit auf den Medienbereich begrenzt. */
 .feed-variant--cards .post-card:hover {
     transform: none !important;
     box-shadow: 0 1px 2px rgba(31, 41, 51, .05), 0 6px 18px rgba(31, 41, 51, .06) !important;
@@ -338,8 +309,7 @@
 .feed-aspect--portrait.feed-variant--cards .post-card__hover { aspect-ratio: 4 / 5 !important; }
 .feed-aspect--tall.feed-variant--cards .post-card__hover { aspect-ratio: 9 / 16 !important; }
 .feed-aspect--landscape.feed-variant--cards .post-card__hover { aspect-ratio: 16 / 9 !important; }
-/* Das Originalverhältnis lässt sich nicht nachbilden: dort keine Überlagerung,
-   der Zoom funktioniert weiter. */
+/* Im Originalverhältnis gibt es keine Überlagerung, der Zoom bleibt. */
 .feed-aspect--original.feed-variant--cards .post-card__hover { display: none !important; }
 
 /* Beitragskarte */
@@ -356,9 +326,8 @@
     aspect-ratio: 1 / 1 !important;
     cursor: pointer !important;
     transition: box-shadow .18s ease, transform .18s ease !important;
-    /* Karten sind <button>- bzw. <a>-Elemente: Button-Resets fremder Themes
-       (etwa `button { white-space: nowrap }`) werden neutralisiert, damit Texte
-       normal umbrechen. */
+    /* Karten sind <button> bzw. <a>; Button-Vorgaben fremder Themes werden
+       neutralisiert, damit Texte normal umbrechen. */
     white-space: normal !important;
     font-family: inherit !important;
     text-transform: none !important;
@@ -368,16 +337,13 @@
     transform: translateY(-3px) !important;
     box-shadow: 0 .75rem 1.5rem rgba(31, 41, 51, .16) !important;
 }
-/* Nahtlose Mosaike bleiben bündig: kein Anheben, die Rückmeldung kommt aus
-   Zoom und Pille. */
+/* Nahtlose Mosaike bleiben bündig: kein Anheben, nur Zoom und Pille. */
 .feed-variant--seamless .post-card:hover { transform: none !important; box-shadow: none !important; }
 .post-card:focus-visible { outline: 3px solid var(--feed-accent) !important; outline-offset: 2px !important; }
-/* Karten sind <button> (Lightbox) oder <a> (Link-Modus); die Anker-Vorgaben
-   werden neutralisiert. */
+/* Anker-Vorgaben neutralisieren, wenn die Karte ein <a> ist. */
 a.post-card, a.post-row__media { text-decoration: none !important; color: inherit !important; }
 
-/* Inline-Glyphen, exakt wie eine Icon-Schrift dimensioniert: Karten brauchen
-   auf Host-Seiten damit keine Schrift — eine herkunftsfremde bräuchte CORS. */
+/* Inline-Glyphen, wie eine Icon-Schrift dimensioniert. */
 svg.bi {
     width: 1em !important;
     height: 1em !important;
@@ -386,10 +352,8 @@ svg.bi {
     flex-shrink: 0 !important;
 }
 
-/* ⚠ Die Medien-Regeln nutzen bewusst den KIND-Kombinator: Host-Skripte (der
-   Emoji-Wandler von WordPress) schieben <img class="emoji"> INNERHALB der Karte
-   in die Bildunterschrift — ein bloßer Nachfahren-Selektor mit !important
-   blähte diese auf volle Kartengröße auf. Das > bleibt. */
+/* Die Medien-Regeln nutzen den Kind-Kombinator, damit sie eingebettete Bilder
+   in der Bildunterschrift (etwa Emoji-Grafiken) nicht mit erfassen. */
 .post-card > img {
     width: 100% !important;
     height: 100% !important;
@@ -399,9 +363,8 @@ svg.bi {
 }
 .post-card:hover > img { transform: scale(1.06) !important; }
 
-/* Der Platzhalter vertritt den Medienbereich, wenn ein Beitrag kein Bild hat.
-   Er bringt sein eigenes quadratisches Verhältnis mit und trägt damit in festen
-   Seitenverhältnissen, im Masonry und in der Karten-Variante. */
+/* Platzhalter für den Medienbereich, wenn ein Beitrag kein Bild hat; bringt
+   sein eigenes quadratisches Verhältnis mit. */
 .post-card__placeholder {
     display: flex !important;
     align-items: center !important;
@@ -427,8 +390,7 @@ svg.bi {
     border-radius: 999px !important;
     box-shadow: 0 1px 4px rgba(31, 41, 51, .28) !important;
 }
-/* Ersatzfüllung mit Spezifität 0, damit .badge-platform-* bei bekannten
-   Plattformen immer gewinnt. */
+/* Ersatzfüllung mit Spezifität 0, damit .badge-platform-* gewinnt. */
 :where(.post-card__chip) { background: var(--feed-chip-bg) !important; }
 .post-card__chip i,
 .post-card__chip .bi { font-size: 1em !important; }
@@ -482,8 +444,7 @@ svg.bi {
     letter-spacing: .02em !important;
 }
 
-/* Zeile oben links: der Plattform-Chip und direkt daneben der kompakte
-   „auch auf …"-Hinweis. */
+/* Zeile oben links: Plattform-Chip und Duplikat-Hinweis. */
 .post-card__tags {
     position: absolute !important;
     top: .5rem !important;
@@ -496,8 +457,7 @@ svg.bi {
 }
 .post-card__tags .post-card__chip { position: static !important; }
 
-/* „auch auf …"-Hinweis: Pille über dem Bild, in der Listenzeile gedämpft im
-   Fließtext. */
+/* Duplikat-Hinweis: Pille über dem Bild, in der Listenzeile im Fließtext. */
 .post-card__also {
     display: inline-flex !important;
     align-items: center !important;
@@ -569,8 +529,7 @@ svg.bi {
     .post-card__hover-pill { transform: none !important; }
 }
 
-/* Hover-Effekt je Feed abschaltbar (display.hover): gleiche Wirkung wie
-   reduzierte Bewegung — die Info-Überlagerung samt Pille bleibt. */
+/* Hover-Effekt je Feed abschaltbar; die Info-Überlagerung bleibt. */
 .feed-hover--off .post-card,
 .feed-hover--off .post-card > img,
 .feed-hover--off .post-card__hover,
@@ -630,7 +589,7 @@ svg.bi {
     color: var(--feed-muted) !important;
 }
 .post-row__meta .post-card__chip { position: static !important; }
-/* Anker (Link-Modus) und <button> (Lightbox) müssen gleich aussehen. */
+/* Anker und <button> sehen gleich aus. */
 .post-row__source {
     margin-left: auto !important;
     display: inline-flex !important;
@@ -650,9 +609,8 @@ svg.bi {
 .post-row__caption { color: var(--feed-text) !important; font-size: .95rem !important; line-height: 1.5 !important; white-space: pre-line !important; }
 .post-row__author { font-weight: 600 !important; color: var(--feed-text) !important; }
 
-/* Zeitstrahl-Variante: gestapelt, mit vollem Text. Nur das Medium bekommt eine
-   Höchstbreite, sonst würde es in Listen über die volle Breite aufgeblasen und
-   hart beschnitten. */
+/* Zeitstrahl-Variante: gestapelt, mit vollem Text; das Medium bekommt eine
+   Höchstbreite. */
 .feed-variant--timeline .post-row { flex-direction: column !important; gap: .75rem !important; }
 .feed-variant--timeline .post-row__media {
     flex-basis: auto !important;
@@ -663,9 +621,8 @@ svg.bi {
 
 /* „Mehr laden" und Leerhinweis */
 .feed-loadmore-wrap { text-align: center !important; margin-top: 1.25rem !important; }
-/* ⚠ Fallback-Werte Pflicht: der Button hängt in .feed-embed, aber außerhalb
-   von .feed-layout — eine ungültige Token-Referenz ließe border und color
-   komplett wegfallen und der Button stünde als nackter Text da. */
+/* Token mit Fallback-Werten: der Button hängt in .feed-embed, aber außerhalb
+   von .feed-layout. */
 .feed-loadmore {
     display: inline-block !important;
     padding: .55rem 1.4rem !important;
@@ -945,9 +902,8 @@ body.feedivo-lightbox-open { overflow: hidden !important; }
     opacity: 1;
 }
 
-/* Markenfarben der Plattformen.
-   ⚠ Stehen bewusst ZULETZT: sie müssen gegen die gleich spezifischen
-   Ersatzhintergründe gewinnen (.post-card__chip, .feedivo-lightbox-badge). */
+/* Markenfarben der Plattformen. Stehen zuletzt, damit sie gegen die gleich
+   spezifischen Ersatzhintergründe gewinnen. */
 .badge-platform-instagram { background: linear-gradient(45deg, #f09433, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888) !important; }
 .badge-platform-facebook  { background: #1877f2 !important; }
 .badge-platform-threads   { background: #000000 !important; }

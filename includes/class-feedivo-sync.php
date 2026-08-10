@@ -1,10 +1,8 @@
 <?php
 /**
  * Sync engine. Runs in short, resumable slices through the phases
- * feeds → posts → cleanup, plus purge.
- *
- * ⚠ Coverage is only mutated for connections whose feed list was fetched
- * successfully: a failed request must never delete local content.
+ * feeds → posts → cleanup, plus purge. Coverage is only mutated for
+ * connections whose feed list was fetched successfully.
  *
  * @package Feedivo
  */
@@ -199,7 +197,7 @@ final class Feedivo_Sync {
 				continue; // Coverage untouched → no accidental deletion.
 			}
 
-			// ⚠ A malformed response is not an empty feed list.
+			// A malformed response is not an empty feed list.
 			$feeds = self::valid_feed_list( $envelope );
 			if ( null === $feeds ) {
 				$message = __( 'Unexpected response from the Feedivo API.', 'feedivo' );
@@ -219,7 +217,7 @@ final class Feedivo_Sync {
 				}
 				$returned[ $uuid ][] = $term_id;
 
-				// ⚠ Paused feed: keep term and coverage, fetch no posts.
+				// Paused feed: keep term and coverage, fetch no posts.
 				if ( ! empty( $feed['paused'] ) ) {
 					continue;
 				}
@@ -231,9 +229,8 @@ final class Feedivo_Sync {
 					$last_full    = (int) get_term_meta( $term_id, 'feedivo_full_sync_at', true );
 					$full         = $config_stamp !== $synced_stamp || $last_full < time() - self::FULL_SYNC_INTERVAL;
 
-					// ⚠ No token in the queue: it is resolved per step from the
-					// settings, so the state never holds a second copy of it and
-					// a connection disconnected mid-run stops being queried.
+					// No token in the queue; it is resolved per step from the
+					// settings.
 					$union[ $term_id ] = array(
 						'uuid'         => (string) $feed['id'],
 						'term_id'      => $term_id,
@@ -323,7 +320,7 @@ final class Feedivo_Sync {
 				continue;
 			}
 
-			// ⚠ Validate before upserting or declaring the feed complete.
+			// Validate before upserting or declaring the feed complete.
 			if ( ! self::valid_post_page( $envelope ) ) {
 				self::log_error(
 					$state,
@@ -351,7 +348,7 @@ final class Feedivo_Sync {
 				update_term_meta( $tid, 'feedivo_synced_at', gmdate( DATE_ATOM ) );
 				update_term_meta( $tid, 'feedivo_synced_config', $current['config_stamp'] );
 
-				// ⚠ Only a completed walk may authorise cleanup.
+				// Only a completed walk authorises cleanup.
 				if ( 'full' === $current['mode'] ) {
 					$state['full_terms'][] = $tid;
 				}
@@ -383,7 +380,7 @@ final class Feedivo_Sync {
 
 	/**
 	 * Drop term assignments not seen in a full pass, delete orphaned posts,
-	 * then delete uncovered terms. ⚠ Only a full pass may judge staleness.
+	 * then delete uncovered terms. Only a full pass judges staleness.
 	 *
 	 * @param array $state    Engine state (by reference).
 	 * @param float $deadline Slice deadline (microtime).
@@ -514,7 +511,7 @@ final class Feedivo_Sync {
 			)
 		);
 
-		// ⚠ The pinned flag is outside the hash, so apply it here too.
+		// The pinned flag is outside the hash, so apply it here too.
 		if ( null !== $existing && ( Feedivo_Post_Type::get_data( $existing )['hash'] ?? '' ) === $hash ) {
 			wp_set_object_terms( $existing, array( $term_id ), Feedivo_Post_Type::TAXONOMY, true );
 			Feedivo_Post_Type::set_seen( $existing, $term_id, $run_id );
@@ -595,7 +592,7 @@ final class Feedivo_Sync {
 	}
 
 	/**
-	 * Mirror the API's `pinned` flag. ⚠ The meta row exists only while pinned —
+	 * Mirror the API's `pinned` flag. The meta row exists only while pinned;
 	 * the render order is built on its presence.
 	 *
 	 * @param int  $post_id Local post ID.
@@ -628,8 +625,7 @@ final class Feedivo_Sync {
 
 	/**
 	 * `since` for an incremental pass: last completed run minus a 48 h overlap.
-	 * ⚠ The filter is on the publication date, which can precede availability;
-	 * without the overlap new posts would slip past. Re-delivery is cheap.
+	 * The filter is on the publication date, which can precede availability.
 	 *
 	 * @param int $term_id Feed term.
 	 * @return string|null ISO timestamp or null (no previous run → full walk).
@@ -738,8 +734,8 @@ final class Feedivo_Sync {
 	}
 
 	/**
-	 * Validate a /posts page. ⚠ The next_cursor key must be present: a missing
-	 * key may never count as "last page", which would authorise a cleanup.
+	 * Validate a /posts page. The next_cursor key must be present; a missing
+	 * key never counts as "last page".
 	 *
 	 * @param mixed $envelope Decoded API envelope.
 	 * @return bool

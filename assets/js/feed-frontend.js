@@ -3,13 +3,12 @@
  * Abhängigkeiten. Eingebunden vom WordPress-Plugin und vom Web-Widget.
  *
  * Die Lightbox öffnet an jedem Element mit [data-feedivo-lightbox] und liest den
- * JSON-Block der Karte (<script type="application/json" class="feedivo-post">).
- * Trägt ein Beitrag eine Player-URL (`embed`), entsteht der iframe erst beim
- * Öffnen — der Klick auf die Karte ist die Einwilligung. Das Markup wird hier in
- * JS gebaut: Host-Seiten haben keine Server-Vorlage.
+ * JSON-Block der Karte (<script type="application/json" class="feedivo-post">);
+ * ihr Markup entsteht in JS. Trägt ein Beitrag eine Player-URL (`embed`), wird
+ * der iframe erst beim Öffnen eingesetzt.
  *
- * i18n: deutsche Vorgaben, vom WordPress-Plugin per wp_localize_script
- * überschrieben (window.feedivoFront.i18n).
+ * Beschriftungen: deutsche Vorgaben, überschreibbar über
+ * window.feedivoFront.i18n.
  */
 (function () {
 	'use strict';
@@ -27,13 +26,13 @@
 	var gallery = { urls: [], index: 0, alt: '' };
 	var lastFocus = null;
 
-	// Karussell: Ruhezeit zwischen zwei Schritten, Handpause nach einem
-	// Eingriff, Toleranz gegen Sub-Pixel-Reste an den Ausrichtpunkten.
+	// Karussell: Ruhezeit zwischen zwei Schritten, Pause nach einem Eingriff,
+	// Toleranz an den Ausrichtpunkten.
 	var CAROUSEL_INTERVAL = 4500;
 	var CAROUSEL_HOLD = 7000;
 	var SNAP_EDGE = 2;
 
-	// Marken-Glyphen inline: Host-Seiten haben keine Icon-Schrift.
+	// Marken-Glyphen als Inline-SVG.
 	var PLATFORM_ICONS = {
 		instagram: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C5.829 0 5.556.01 4.703.048 3.85.088 3.269.222 2.76.42a3.9 3.9 0 0 0-1.417.923A3.9 3.9 0 0 0 .42 2.76C.222 3.268.087 3.85.048 4.7.01 5.555 0 5.827 0 8.001c0 2.172.01 2.444.048 3.297.04.852.174 1.433.372 1.942.205.526.478.972.923 1.417.444.445.89.719 1.416.923.51.198 1.09.333 1.942.372C5.555 15.99 5.827 16 8 16s2.444-.01 3.298-.048c.851-.04 1.434-.174 1.943-.372a3.9 3.9 0 0 0 1.416-.923c.445-.445.718-.891.923-1.417.197-.509.332-1.09.372-1.942C15.99 10.445 16 10.173 16 8s-.01-2.445-.048-3.299c-.04-.851-.175-1.433-.372-1.941a3.9 3.9 0 0 0-.923-1.417A3.9 3.9 0 0 0 13.24.42c-.51-.198-1.092-.333-1.943-.372C10.443.01 10.172 0 7.998 0zm-.717 1.442h.718c2.136 0 2.389.007 3.232.046.78.035 1.204.166 1.486.275.373.145.64.319.92.599s.453.546.598.92c.11.281.24.705.275 1.485.039.843.047 1.096.047 3.231s-.008 2.389-.047 3.232c-.035.78-.166 1.203-.275 1.485a2.5 2.5 0 0 1-.599.919c-.28.28-.546.453-.92.598-.28.11-.704.24-1.485.276-.843.038-1.096.047-3.232.047s-2.39-.009-3.233-.047c-.78-.036-1.203-.166-1.485-.276a2.5 2.5 0 0 1-.92-.598 2.5 2.5 0 0 1-.6-.92c-.109-.281-.24-.705-.275-1.485-.038-.843-.046-1.096-.046-3.233s.008-2.388.046-3.231c.036-.78.166-1.204.276-1.486.145-.373.319-.64.599-.92s.546-.453.92-.598c.282-.11.705-.24 1.485-.276.738-.034 1.024-.044 2.515-.045zm4.988 1.328a.96.96 0 1 0 0 1.92.96.96 0 0 0 0-1.92m-4.27 1.122a4.109 4.109 0 1 0 0 8.217 4.109 4.109 0 0 0 0-8.217m0 1.441a2.667 2.667 0 1 1 0 5.334 2.667 2.667 0 0 1 0-5.334"/></svg>',
 		facebook: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M16 8.049c0-4.446-3.582-8.05-8-8.05C3.58 0-.002 3.603-.002 8.05c0 4.017 2.926 7.347 6.75 7.951v-5.625h-2.03V8.05H6.75V6.275c0-2.017 1.195-3.131 3.022-3.131.876 0 1.791.157 1.791.157v1.98h-1.009c-.993 0-1.303.621-1.303 1.258v1.51h2.218l-.354 2.326H9.25V16c3.824-.604 6.75-3.934 6.75-7.951"/></svg>',
@@ -44,13 +43,12 @@
 
 	function platformLabel(platform) {
 		if (platform === 'youtube') {
-			return 'YouTube'; // Markenschreibweise; naive Kapitalisierung ergäbe „Youtube"
+			return 'YouTube'; // Markenschreibweise
 		}
 		return platform ? platform.charAt(0).toUpperCase() + platform.slice(1) : '';
 	}
 
-	/* JSON-Block einer Karte. Listenzeilen führen genau EINEN Block, im
-	   Medien-Auslöser; alles andere in der Zeile löst ihn über .post-row auf. */
+	// Liest den JSON-Block einer Karte; in Listenzeilen über .post-row.
 	function cardPayload(card) {
 		var el = card.querySelector('script.feedivo-post');
 		if (!el && card.closest) {
@@ -63,8 +61,6 @@
 			return {};
 		}
 	}
-
-	/* Lightbox */
 
 	function buildLightbox() {
 		if (lightbox) {
@@ -135,8 +131,7 @@
 		var img = lightbox.querySelector('img');
 		var count = lightbox.querySelector('.feedivo-lightbox-count');
 		img.src = gallery.urls[gallery.index] || '';
-		// Das Bild IST der Inhalt des Dialogs und braucht einen Namen; bei
-		// Karussells zusätzlich die Position, sonst klingt jedes Blättern gleich.
+		// Alt-Text des Bildes, bei Karussells mit Position.
 		var alt = gallery.alt || i18n('post', 'Beitrag');
 		img.alt = gallery.urls.length > 1
 			? alt + ' — ' + i18n('image', 'Bild') + ' ' + (gallery.index + 1)
@@ -159,7 +154,7 @@
 		var isVideo = d.type === 'video';
 		var label = platformLabel(platform);
 
-		// Karussell-Beiträge führen alle Bild-URLs, alles andere genau eine.
+		// Karussell-Beiträge führen alle Bild-URLs, alle anderen genau eine.
 		gallery.urls = Array.isArray(d.gallery) ? d.gallery.slice() : [];
 		gallery.index = 0;
 		gallery.alt = d.alt || '';
@@ -185,8 +180,7 @@
 		caption.textContent = d.caption || '';
 		date.textContent = d.date || '';
 
-		// Embed-Beiträge laufen im fremden Player: der iframe wird erst jetzt
-		// injiziert, vor dem Klick lädt nichts. Eigene Videodateien laufen
+		// Player-URL wird als iframe eingesetzt, eigene Videodateien laufen
 		// inline, sonst bleibt es beim Vorschaubild mit Link auf das Original.
 		var video = box.querySelector('.feedivo-lightbox-video');
 		var embedBox = box.querySelector('.feedivo-lightbox-embed');
@@ -254,8 +248,7 @@
 			lightbox.hidden = true;
 			var v = lightbox.querySelector('.feedivo-lightbox-video');
 			if (v) { v.pause(); v.removeAttribute('src'); v.load(); }
-			// Den iframe zu entfernen ist der einzige verlässliche Weg, den
-			// fremden Player anzuhalten.
+			// Entfernen des iframes hält den Player an.
 			var e = lightbox.querySelector('.feedivo-lightbox-embed');
 			if (e) { e.hidden = true; e.innerHTML = ''; }
 		}
@@ -264,10 +257,7 @@
 		lastFocus = null;
 	}
 
-	/* Masonry-Versatz. Das Raster steht im CSS, die Versetzung entsteht hier:
-	   jede Kachel spannt so viele 1px-Zeilen, wie sie hoch ist. Ohne JS bleibt
-	   ein gewöhnliches Raster stehen — nichts überlappt. */
-
+	// Masonry-Versatz: jede Kachel spannt so viele 1px-Zeilen, wie sie hoch ist.
 	function initMasonry(root) {
 		var scope = root || document;
 		var grids = scope.querySelectorAll('.feed-layout--masonry');
@@ -275,7 +265,7 @@
 			grid.classList.add('is-masonry');
 
 			function relayout() {
-				// Der Zeilenabstand kommt aus dem Span; row-gap ist deshalb 0.
+				// Der Zeilenabstand steckt im Span, row-gap ist 0.
 				var gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
 				Array.prototype.forEach.call(grid.querySelectorAll('.post-card'), function (card) {
 					var h = card.getBoundingClientRect().height;
@@ -283,39 +273,43 @@
 				});
 			}
 
-			relayout();
-
-			if (grid.getAttribute('data-masonry-on')) {
-				return;
-			}
-			grid.setAttribute('data-masonry-on', '1');
-
-			// Kachelhöhen ändern sich, sobald Bilder geladen sind oder die
-			// Spaltenbreite wechselt. Ein ResizeObserver deckt beides ab; ein
-			// Span verändert nur die Position, nie die Höhe — keine Schleife.
+			// Neu rechnen, sobald Bilder geladen sind oder die Breite wechselt.
 			var pending = null;
 			function schedule() {
 				if (pending) { return; }
 				pending = requestAnimationFrame(function () { pending = null; relayout(); });
 			}
-			if (typeof ResizeObserver === 'function') {
-				var ro = new ResizeObserver(schedule);
-				ro.observe(grid);
+
+			if (!grid.getAttribute('data-masonry-on')) {
+				grid.setAttribute('data-masonry-on', '1');
+				if (typeof ResizeObserver === 'function') {
+					grid._feedivoMasonryRO = new ResizeObserver(schedule);
+					grid._feedivoMasonryRO.observe(grid);
+				} else {
+					window.addEventListener('resize', schedule);
+				}
+			}
+
+			// Bei jedem Aufruf auch die seit dem letzten Lauf hinzugekommenen
+			// Kacheln beobachten; ihr Bild fehlt beim Anhängen noch.
+			var ro = grid._feedivoMasonryRO;
+			if (ro) {
 				Array.prototype.forEach.call(grid.querySelectorAll('.post-card'), function (card) {
 					ro.observe(card);
 				});
-				grid._feedivoMasonryRO = ro;
-			} else {
-				window.addEventListener('resize', schedule);
 			}
 			Array.prototype.forEach.call(grid.querySelectorAll('img'), function (img) {
-				if (!img.complete) { img.addEventListener('load', schedule); }
+				if (img.complete || img.getAttribute('data-masonry-img')) { return; }
+				img.setAttribute('data-masonry-img', '1');
+				img.addEventListener('load', schedule);
+				img.addEventListener('error', schedule);
 			});
+
+			relayout();
 		});
 	}
 
-	/* Karussell-Slider (Pfeile + Automatik) */
-
+	// Karussell: Pfeile und Automatik.
 	function initCarousels(root) {
 		var scope = root || document;
 		var tracks = scope.querySelectorAll('.feed-layout--carousel');
@@ -325,9 +319,7 @@
 			}
 			track.setAttribute('data-carousel-on', '1');
 
-			// Eigene Hülle NUR um den Track: die Pfeile sitzen auf halber Höhe
-			// ihres Bezugselements und stünden an .feed-embed ausgerichtet zu
-			// tief (dort steht darunter noch der Hinweistext).
+			// Hülle um den Track als Bezugselement der Pfeile.
 			var wrap = document.createElement('div');
 			wrap.className = 'feed-carousel';
 			track.parentNode.insertBefore(wrap, track);
@@ -339,17 +331,11 @@
 			var lastFrom = -1;
 			var positions = null, counted = -1, measured = -1;
 
-			/* Die Ausrichtpunkte des Tracks als absolute scrollLeft-Werte.
-			   ⚠ Ziel eines Schrittes ist IMMER einer davon, nie eine gerechnete
-			   Distanz: der Track ist ein `scroll-snap-type: x mandatory`-
-			   Scroller und rückt jede Landung dazwischen nachträglich zurecht —
-			   bei ungleich breiten Kacheln sichtbar als Ruckeln. */
+			// Ausrichtpunkte des Tracks als absolute scrollLeft-Werte; ein
+			// Schritt fährt immer einen davon an. Zwischengespeichert, solange
+			// Kachelzahl und Trackbreite gleich bleiben.
 			function snapPositions() {
 				var cards = track.querySelectorAll('.post-card');
-				// ⚠ Auch gegen scrollWidth prüfen: ändert sich die Kachelbreite,
-				// ohne dass der Track selbst die Größe wechselt, meldet der
-				// ResizeObserver nichts und der Zwischenspeicher hielte Ziele
-				// aus dem vorigen Layout fest.
 				if (positions && cards.length === counted && track.scrollWidth === measured) {
 					return positions;
 				}
@@ -430,15 +416,14 @@
 			} else {
 				window.addEventListener('resize', remeasure);
 			}
-			// Bilder ohne reservierte Maße ändern die Trackbreite erst beim
-			// Laden — ohne das blieben die Pfeile auf langsamen Leitungen aus.
+			// Bilder ohne reservierte Maße ändern die Trackbreite beim Laden.
 			Array.prototype.forEach.call(track.querySelectorAll('img'), function (img) {
 				if (!img.complete) { img.addEventListener('load', remeasure); }
 			});
 			updateArrows();
 
-			/* Automatik: eine Kette aus Zeitgebern statt eines festen Intervalls
-			   — beim Fortsetzen beginnt die Ruhezeit dadurch neu. */
+			// Automatik als Kette aus Zeitgebern; beim Fortsetzen beginnt die
+			// Ruhezeit neu.
 			var timer = null;
 			var hovering = false;
 			var holdUntil = 0;
@@ -457,8 +442,7 @@
 					|| !overflowing();
 			}
 
-			// Nur Tastaturfokus hält an: ein Mausklick auf einen Pfeil setzt den
-			// Fokus ebenfalls und hielte die Automatik sonst dauerhaft an.
+			// Nur Tastaturfokus hält die Automatik an, kein Mausklick.
 			function keyboardFocusInside() {
 				try {
 					return !!wrap.querySelector(':focus-visible');
@@ -467,14 +451,10 @@
 				}
 			}
 
-			/* Am Ende wird umgekehrt, statt in einem Zug zurückzulaufen: so
-			   bleibt jeder Schritt gleich weit und gleich schnell. */
+			// Am Ende kehrt die Richtung um, statt zurückzulaufen; ebenso, wenn
+			// der vorige Schritt nichts bewegt hat.
 			function advance() {
 				var from = track.scrollLeft;
-				// Hat der vorige Schritt nichts bewegt, liegt am Rand ein
-				// Ausrichtpunkt, den der Browser nicht anfahren kann (mandatory
-				// snap zieht zurück) — dann umkehren statt auf der Stelle zu
-				// zappeln.
 				if (Math.abs(from - lastFrom) <= SNAP_EDGE) { direction = -direction; }
 				lastFrom = from;
 				if (step(direction) === null) {
@@ -485,7 +465,7 @@
 
 			function run() {
 				timer = null;
-				// Karussell aus dem DOM entfernt → Kette endet, Beobachter frei.
+				// Karussell aus dem DOM entfernt: Kette beenden, Beobachter lösen.
 				if (!document.body.contains(track)) {
 					if (ro) { ro.disconnect(); }
 					if (io) { io.disconnect(); }
@@ -501,17 +481,15 @@
 			prev.addEventListener('click', function () { step(-1); hold(); });
 			next.addEventListener('click', function () { step(1); hold(); });
 
-			// ⚠ Zeigerereignisse statt mouseenter: eine Berührung erzeugt ein
-			// mouseenter ohne je ein mouseleave — die Automatik stünde nach dem
-			// ersten Antippen für immer still.
+			// Zeigerereignisse statt mouseenter, damit eine Berührung die
+			// Automatik nicht dauerhaft anhält.
 			wrap.addEventListener('pointerenter', function (event) {
 				if (event.pointerType === 'mouse') { hovering = true; stop(); }
 			});
 			wrap.addEventListener('pointerleave', function (event) {
 				if (event.pointerType === 'mouse') { hovering = false; resume(); }
 			});
-			// Eigenes Wischen, Ziehen und waagerechtes Rollen hält an; senkrechtes
-			// Rollen ist die Seite, nicht das Karussell.
+			// Wischen, Ziehen und waagerechtes Rollen halten an, senkrechtes nicht.
 			track.addEventListener('pointerdown', hold);
 			track.addEventListener('touchstart', hold, { passive: true });
 			track.addEventListener('keydown', hold);
@@ -531,12 +509,9 @@
 		});
 	}
 
-	/* Delegierte Ereignisse + Start */
-
 	document.addEventListener('click', function (event) {
-		// Vorschaltbild für eingebettete Player: der Klick tauscht den Link
-		// gegen den iframe und IST die Einwilligung. Ohne JS öffnet der Link
-		// schlicht das Original.
+		// Vorschaltbild eines eingebetteten Players: der Klick tauscht den Link
+		// gegen den iframe. Ohne JS öffnet der Link das Original.
 		var facade = event.target.closest && event.target.closest('[data-feedivo-embed]');
 		if (facade) {
 			event.preventDefault();

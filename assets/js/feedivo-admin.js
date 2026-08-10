@@ -1,9 +1,6 @@
-/* Confirmation prompt for the plugin's destructive admin actions.
-
-   ⚠ The prompt lives in a file rather than in an onsubmit attribute: a site
-   whose Content-Security-Policy forbids inline scripts skips such a handler
-   silently, and because its `return false` never runs the form submits anyway
-   — the prompt would look present and guard nothing. */
+/* Confirmation prompt for the plugin's destructive admin actions. Delegated
+   from a file so it also runs where a Content-Security-Policy forbids inline
+   scripts. */
 (function () {
 	'use strict';
 

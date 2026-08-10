@@ -115,8 +115,7 @@ final class Feedivo_Settings {
 	}
 
 	/**
-	 * ⚠ Record a failure without touching the status: a network blip must not
-	 * flag a healthy connection as broken.
+	 * Record a failure without touching the connection status.
 	 *
 	 * @param string $uuid    Connection UUID.
 	 * @param string $message Error message.
@@ -173,8 +172,8 @@ final class Feedivo_Settings {
 	}
 
 	/**
-	 * ⚠ update_option() keeps an existing autoload flag — create with
-	 * autoload=off first.
+	 * Write an option with autoload off. update_option() keeps an existing
+	 * autoload flag, so a missing option is created first.
 	 *
 	 * @param string $option Option name.
 	 * @param mixed  $value  Option value.

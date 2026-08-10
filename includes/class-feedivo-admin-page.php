@@ -1,10 +1,8 @@
 <?php
 /**
  * Settings screen: connect via connection ID, see connection status, sync,
- * disconnect and purge.
- *
- * ⚠ Every state-changing action goes through admin-post.php and authorize():
- * nonce first, then the manage_options capability.
+ * disconnect and purge. Every state-changing action goes through
+ * admin-post.php and authorize() — nonce first, then manage_options.
  *
  * @package Feedivo
  */
@@ -61,8 +59,8 @@ final class Feedivo_Admin_Page {
 	}
 
 	/**
-	 * Extra links in the plugin's description cell. ⚠ Only for OUR row — the
-	 * filter fires for every installed plugin.
+	 * Extra links in the plugin's description cell. The filter fires for every
+	 * installed plugin, so this only acts on its own row.
 	 *
 	 * @param string[] $links       Existing row meta.
 	 * @param string   $plugin_file Plugin file the row belongs to.

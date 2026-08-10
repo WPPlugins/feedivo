@@ -33,6 +33,7 @@ final class Feedivo_Plugin {
 		Feedivo_Sync::init();
 		Feedivo_Frontend::init();
 		Feedivo_Shortcode::init();
+		Feedivo_Block::init();
 		Feedivo_Ajax::init();
 
 		if ( is_admin() ) {

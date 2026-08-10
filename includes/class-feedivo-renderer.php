@@ -71,8 +71,8 @@ final class Feedivo_Renderer {
 			);
 		}
 
-		// .feed-embed is the container-query host. ⚠ The accent belongs on it
-		// and on .feed-layout: the button sits outside the inner element.
+		// .feed-embed is the container-query host. The accent goes on it and on
+		// .feed-layout, because the button sits outside the inner element.
 		$html .= sprintf(
 			'<div class="feed-embed"%9$s><div class="feed-layout feed-layout--%1$s feed-variant--%2$s feed-aspect--%3$s feed-gap--%4$s%5$s feedivo-items" style="%6$s"%7$s>%8$s</div>%10$s</div>',
 			esc_attr( $family ),
@@ -152,7 +152,7 @@ final class Feedivo_Renderer {
 				: '',
 			// Card click: shared lightbox or link to the local post page.
 			'click'      => in_array( $display['click'] ?? '', array( 'lightbox', 'link' ), true ) ? $display['click'] : 'lightbox',
-			// ⚠ Off unless the API asks for it.
+			// Off unless the API asks for it.
 			'branding'   => (bool) ( $display['branding'] ?? false ),
 			'components' => array(
 				'caption'   => (bool) ( $components['caption'] ?? true ),
@@ -169,9 +169,8 @@ final class Feedivo_Renderer {
 
 	/**
 	 * Pinned posts first, then the feed's sort order, post ID as tie-breaker.
-	 *
-	 * ⚠ Join and order are built by hand: WP_Query cannot order by the mere
-	 * presence of a meta row without scrambling the rest of the order.
+	 * Join and order are built by hand, because WP_Query cannot order by the
+	 * mere presence of a meta row.
 	 *
 	 * @param WP_Term $term  Feed term.
 	 * @param int     $limit Posts per page.
@@ -484,11 +483,8 @@ final class Feedivo_Renderer {
 	}
 
 	/**
-	 * Plain-text caption with line breaks preserved.
-	 *
-	 * ⚠ post_content is stored wpautop'd and HTML-encoded. Strip tags first,
-	 * then decode — the other order would let an encoded tag through. Every
-	 * consumer escapes its own output.
+	 * Plain-text caption with line breaks preserved. post_content is stored
+	 * wpautop'd and HTML-encoded, so tags are stripped before decoding.
 	 *
 	 * @param WP_Post $post Synced post.
 	 * @return string
@@ -594,8 +590,8 @@ final class Feedivo_Renderer {
 	}
 
 	/**
-	 * Alt text for a post image. ⚠ In the list layout this is the media
-	 * button's only accessible name (WCAG 4.1.2).
+	 * Alt text for a post image. In the list layout this is the media button's
+	 * only accessible name (WCAG 4.1.2).
 	 *
 	 * @param WP_Post              $post Synced post.
 	 * @param array<string, mixed> $data Payload meta.

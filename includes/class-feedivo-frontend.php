@@ -179,7 +179,7 @@ final class Feedivo_Frontend {
 			$footer .= '<span class="feedivo-single-author">@' . esc_html( $author ) . '</span> ';
 		}
 		if ( '' !== $permalink && '' !== $platform ) {
-			// ⚠ ucfirst() alone would render "Youtube".
+			// Brand spelling; ucfirst() alone would render "Youtube".
 			$platform_label = 'youtube' === $platform ? 'YouTube' : ucfirst( $platform );
 			$footer .= sprintf(
 				'<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>',
