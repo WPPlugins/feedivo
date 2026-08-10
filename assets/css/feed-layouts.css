@@ -31,6 +31,16 @@
     container-name: feedivo !important;
 }
 
+/* Der Widget-Container braucht eine bestimmte Breite: als Flex-Item einer
+   umbrechenden Spalten-Anordnung (flex-flow: column wrap) wird ein Element mit
+   width:auto über seine intrinsische Höhe gemessen — die ist nahe 0, weil die
+   Kachelhöhen aus aspect-ratio × Breite entstehen; der Feed kollabierte und
+   nachfolgender Inhalt läge darüber. Bewusst ohne !important: eine von der
+   Host-Seite gesetzte Breite gewinnt. */
+.feedivo-widget {
+    width: 100%;
+}
+
 /* Reset gegen Theme-Stile für Eigenschaften, die die Regeln unten nicht selbst
    setzen (Bildrahmen, -radien, -schatten, box-sizing). Die Lightbox hängt an
    <body> und braucht deshalb einen eigenen Geltungsbereich. */

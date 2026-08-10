@@ -41,6 +41,29 @@ final class Feedivo_Sync {
 		spawn_cron();
 	}
 
+	/**
+	 * Run a slice in the current request so fresh content is visible right
+	 * away, independent of WP-Cron. Falls back to scheduling when another
+	 * run holds the lock. A queued purge that finishes within the slice is
+	 * followed by a second slice that fetches the fresh content.
+	 *
+	 * @return bool Whether a slice ran in this request.
+	 */
+	public static function run_now() {
+		$pending_purge = 'purge' === (string) ( Feedivo_Settings::sync_state()['phase'] ?? '' );
+
+		if ( ! self::run_slice() ) {
+			self::request_run();
+			return false;
+		}
+
+		if ( $pending_purge && 'idle' === (string) ( Feedivo_Settings::sync_state()['phase'] ?? '' ) && Feedivo_Settings::is_connected() ) {
+			self::run_slice();
+		}
+
+		return true;
+	}
+
 	/** Queue the batched removal of all synced content. */
 	public static function request_purge() {
 		Feedivo_Settings::set_sync_state(
@@ -109,6 +132,8 @@ final class Feedivo_Sync {
 	/**
 	 * Process the state machine until the time budget is spent, then persist
 	 * the state and schedule a continuation tick.
+	 *
+	 * @return bool Whether a slice ran (false: no connection or lock held).
 	 */
 	public static function run_slice() {
 		$state = Feedivo_Settings::sync_state();
@@ -116,11 +141,11 @@ final class Feedivo_Sync {
 
 		// Purge works without a connection; everything else needs a token.
 		if ( 'purge' !== $phase && ! Feedivo_Settings::is_connected() ) {
-			return;
+			return false;
 		}
 
 		if ( ! self::acquire_lock() ) {
-			return;
+			return false;
 		}
 
 		$deadline = microtime( true ) + self::time_budget();
@@ -157,6 +182,8 @@ final class Feedivo_Sync {
 		} finally {
 			delete_option( self::LOCK_OPTION );
 		}
+
+		return true;
 	}
 
 	/**
@@ -507,6 +534,15 @@ final class Feedivo_Sync {
 					wp_list_pluck( (array) ( $api_post['media'] ?? array() ), 'type' ),
 					// External player URLs; a change must trigger a re-sync.
 					wp_list_pluck( (array) ( $api_post['media'] ?? array() ), 'embed_url' ),
+					// Whether a file is offered at all, not which address it has:
+					// a video that only becomes downloadable after the first
+					// import has to reach an already synced post.
+					array_map(
+						static function ( $media ) {
+							return empty( $media['url'] ) ? 0 : 1;
+						},
+						(array) ( $api_post['media'] ?? array() )
+					),
 				)
 			)
 		);

@@ -154,8 +154,9 @@ final class Feedivo_Admin_Page {
 			);
 		}
 
-		Feedivo_Sync::request_run();
-		self::back( 'connected' );
+		// First fetch runs in this request so content is visible right away.
+		$ran = Feedivo_Sync::run_now();
+		self::back( $ran ? 'connected' : 'connected_scheduled' );
 	}
 
 	public static function handle_sync_now() {
@@ -496,7 +497,8 @@ final class Feedivo_Admin_Page {
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
 		$map = array(
-			'connected'               => array( 'success', __( 'Connected to Feedivo. The first sync has been scheduled and will start shortly.', 'feedivo' ) ),
+			'connected'               => array( 'success', __( 'Connected to Feedivo. Your content has been imported — larger feeds finish syncing in the background.', 'feedivo' ) ),
+			'connected_scheduled'     => array( 'success', __( 'Connected to Feedivo. The first sync has been scheduled and will start shortly.', 'feedivo' ) ),
 			'connect_invalid'         => array( 'error', __( 'Please enter a valid connection ID (you find it on the WordPress connection\'s page in Feedivo).', 'feedivo' ) ),
 			'connect_failed'          => array( 'error', __( 'Connecting to Feedivo failed.', 'feedivo' ) ),
 			'sync_scheduled'          => array( 'success', __( 'Sync scheduled — it runs in the background and may take a few minutes.', 'feedivo' ) ),

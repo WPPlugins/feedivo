@@ -6,6 +6,19 @@
    view and the admin "unknown feed" notice. Everything is scoped so nothing
    leaks. */
 
+/* Give every feed wrapper a definite width. As a flex item of a wrapping
+   column container (flex-flow: column wrap) an auto-width box is sized from
+   its intrinsic height — which is near zero here, because card heights come
+   from aspect-ratio × width. The feed would collapse and the content after
+   it would overlap. Deliberately without !important: an explicit width set
+   by the page (e.g. an Elementor width control) must win. */
+.feedivo-feed,
+.wp-block-feedivo-feed,
+.elementor-widget.elementor-widget-feedivo-feed {
+	width: 100%;
+	box-sizing: border-box;
+}
+
 /* ---- Singular post / misc -------------------------------------- */
 
 /* Extra carousel images injected into the content (the featured image

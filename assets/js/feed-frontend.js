@@ -214,6 +214,9 @@
 			video.src = videoUrl;
 			video.poster = d.media || '';
 			video.hidden = false;
+			// Wiedergabe startet mit dem Öffnen; blockt der Browser, bleiben die Controls.
+			var playing = video.play();
+			if (playing && playing.catch) { playing.catch(function () {}); }
 		} else {
 			video.hidden = true;
 			video.removeAttribute('src');

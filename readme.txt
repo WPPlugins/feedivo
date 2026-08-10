@@ -4,7 +4,7 @@ Tags: instagram, facebook, social feed, youtube, pinterest
 Requires at least: 6.3
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.16.0
+Stable tag: 1.16.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -107,6 +107,12 @@ Privacy Policy: https://feedivo.de/datenschutz
 
 == Changelog ==
 
+= 1.16.1 =
+* The first sync now runs immediately after connecting, so your feed content appears right away instead of waiting for the next background sync.
+* Videos start playing as soon as the lightbox opens.
+* A video that only becomes available after a post was first imported now arrives with the next full sync instead of being skipped.
+* Feeds no longer collapse to zero height when a theme or page builder places them in a column-wrapping flex layout.
+
 = 1.16.0 =
 * New Feedivo Feed block for the block editor: pick a feed from the list and see it right on the canvas, no shortcode needed.
 * Block, Elementor widget and shortcode render the same feed, with the appearance you set in Feedivo.
@@ -203,6 +209,9 @@ Privacy Policy: https://feedivo.de/datenschutz
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.16.1 =
+The first sync runs immediately after connecting, and videos start playing when the lightbox opens.
 
 = 1.16.0 =
 Adds a Feedivo Feed block for the block editor. Requires WordPress 6.3 or newer.
