@@ -4,7 +4,7 @@ Tags: instagram, facebook, social feed, youtube, pinterest
 Requires at least: 6.3
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.17.0
+Stable tag: 1.17.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -106,6 +106,9 @@ Terms of Service: https://feedivo.de/agb
 Privacy Policy: https://feedivo.de/datenschutz
 
 == Changelog ==
+
+= 1.17.1 =
+* "Sync now" fetches your content immediately instead of only scheduling a background run, so the result is visible when the page reloads.
 
 = 1.17.0 =
 * Feeds keep their styling when a performance plugin removes unused CSS: the lightbox and the carousel controls are now part of the page instead of being built after it loads.
@@ -216,6 +219,9 @@ Privacy Policy: https://feedivo.de/datenschutz
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.17.1 =
+"Sync now" imports your content right away instead of scheduling it for later.
 
 = 1.17.0 =
 Feeds survive "remove unused CSS" passes, single-column feeds are possible, and the lightbox fits on phones.

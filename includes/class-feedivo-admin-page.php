@@ -169,8 +169,14 @@ final class Feedivo_Admin_Page {
 			self::back( 'sync_running' );
 		}
 
-		Feedivo_Sync::request_run();
-		self::back( 'sync_scheduled' );
+		// The slice runs in this request so the result is visible right away;
+		// run_now() falls back to scheduling when the lock is held.
+		if ( ! Feedivo_Sync::run_now() ) {
+			self::back( 'sync_scheduled' );
+		}
+
+		$done = 'idle' === (string) ( Feedivo_Settings::sync_state()['phase'] ?? 'idle' );
+		self::back( $done ? 'synced' : 'sync_partial' );
 	}
 
 	/** Disconnect a single connection (its exclusive content is removed). */
@@ -501,6 +507,8 @@ final class Feedivo_Admin_Page {
 			'connected_scheduled'     => array( 'success', __( 'Connected to Feedivo. The first sync has been scheduled and will start shortly.', 'feedivo' ) ),
 			'connect_invalid'         => array( 'error', __( 'Please enter a valid connection ID (you find it on the WordPress connection\'s page in Feedivo).', 'feedivo' ) ),
 			'connect_failed'          => array( 'error', __( 'Connecting to Feedivo failed.', 'feedivo' ) ),
+			'synced'                  => array( 'success', __( 'Content updated from Feedivo.', 'feedivo' ) ),
+			'sync_partial'            => array( 'success', __( 'Content updated — larger feeds finish syncing in the background.', 'feedivo' ) ),
 			'sync_scheduled'          => array( 'success', __( 'Sync scheduled — it runs in the background and may take a few minutes.', 'feedivo' ) ),
 			'sync_running'            => array( 'warning', __( 'A sync is already running.', 'feedivo' ) ),
 			'not_connected'           => array( 'error', __( 'Not connected to Feedivo yet.', 'feedivo' ) ),
