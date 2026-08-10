@@ -1,22 +1,29 @@
 /**
- * Feedivo — Darstellung eines Feeds und seiner Beitragskarten. Von der App
- * geladen und mit dem WordPress-Plugin ausgeliefert, damit Embeds überall
- * gleich aussehen.
+ * Feedivo — Darstellung eines Feeds und seiner Beitragskarten. Das EINE
+ * Feed-Stylesheet: von der App geladen, vom Widget nachgeladen und mit dem
+ * WordPress-Plugin ausgeliefert, damit Embeds überall gleich aussehen.
  *
  * In sich geschlossen: ausschließlich --feed-*-Eigenschaften, keine externen
  * Variablen. Jede Deklaration trägt !important, damit Theme-CSS der Host-Seite
  * sie nicht überschreibt; nur die --feed-*-Eigenschaften bleiben ungeflaggt,
- * weil das Inline-Token am Container sie setzen können muss.
+ * weil eine spätere Regel sie umsetzen können muss.
  *
  * Ein Feed-Container sieht so aus:
  *   <div class="feed-layout feed-layout--<family> feed-variant--<variant>
  *               feed-aspect--<square|portrait|tall|landscape|original>
- *               feed-gap--<tight|normal|wide>" style="--feed-cols:N"> … </div>
+ *               feed-gap--<tight|normal|wide> feed-cols--<1..6>"> … </div>
  * Dazu optional: .feed-corners--square (eckige Karten), .feed-hover--off
  * (kein Zoom/Anheben), .feed-peek--on (Karussell schneidet die nächste Kachel
  * an), data-feed-autoplay="off" (Karussell ohne Automatik) und --feed-accent
  * als Inline-Token (Akzentfarbe je Feed).
  * Familien: grid · masonry · list · carousel.
+ *
+ * Jeder Selektor, der etwas gestaltet, kommt im ausgelieferten HTML vor —
+ * Karussell-Hülle, Pfeile und Lightbox-Gerüst werden serverseitig gerendert.
+ * Werkzeuge, die „nicht benutztes CSS" entfernen, entscheiden am gerenderten
+ * HTML; eine Regel, die nur zu einer erst von JS gesetzten Klasse passt, würde
+ * verworfen. Zustandsklassen tragen deshalb keine Gestaltung: die zwei
+ * Masonry-Eigenschaften und die Scroll-Sperre der Lightbox setzt JS inline.
  */
 
 /* Prüfmarke: Der Selektor kommt in keinem Markup vor. Fehlt die Regel zur
@@ -31,14 +38,19 @@
     container-name: feedivo !important;
 }
 
-/* Der Widget-Container braucht eine bestimmte Breite: als Flex-Item einer
+/* Jede Feed-Hülle braucht eine bestimmte Breite: als Flex-Item einer
    umbrechenden Spalten-Anordnung (flex-flow: column wrap) wird ein Element mit
    width:auto über seine intrinsische Höhe gemessen — die ist nahe 0, weil die
    Kachelhöhen aus aspect-ratio × Breite entstehen; der Feed kollabierte und
    nachfolgender Inhalt läge darüber. Bewusst ohne !important: eine von der
-   Host-Seite gesetzte Breite gewinnt. */
-.feedivo-widget {
+   Host-Seite gesetzte Breite gewinnt. Die gedoppelte Elementor-Klasse macht die
+   Regel ladereihenfolge-fest gegen Elementors Basis-CSS. */
+.feedivo-widget,
+.feedivo-feed,
+.wp-block-feedivo-feed,
+.elementor-widget.elementor-widget-feedivo-feed {
     width: 100%;
+    box-sizing: border-box;
 }
 
 /* Reset gegen Theme-Stile für Eigenschaften, die die Regeln unten nicht selbst
@@ -97,14 +109,40 @@
 
 .feed-corners--square { --feed-radius: 0px; }
 
+/* Spaltenzahl als Klasse statt als Inline-Token. Damit setzen die
+   Breakpoint-Regeln literale Werte, und weder in repeat() noch im Divisor der
+   Karussell-Formel steht je eine Rechnung: bei einer Spalte ergäbe „eine
+   weniger" repeat(0) und eine Division durch null. */
+.feed-cols--1 { --feed-cols: 1; }
+.feed-cols--2 { --feed-cols: 2; }
+.feed-cols--3 { --feed-cols: 3; }
+.feed-cols--4 { --feed-cols: 4; }
+.feed-cols--5 { --feed-cols: 5; }
+.feed-cols--6 { --feed-cols: 6; }
+
+/* Schmaler Container: höchstens zwei Spalten, ein Karussell zeigt genau eine
+   Kachel. Tablet-breit: eine Spalte weniger, nie unter zwei. Ein einspaltiger
+   Feed bleibt auf jeder Breite einspaltig. Die Karussell-Regel steht zuletzt,
+   sie hat dieselbe Spezifität wie die Spaltenklassen. */
+@container feedivo (max-width: 540px) {
+    .feed-cols--3,
+    .feed-cols--4,
+    .feed-cols--5,
+    .feed-cols--6 { --feed-cols: 2; }
+    .feed-layout--carousel { --feed-cols: 1; }
+}
+@container feedivo (min-width: 540.02px) and (max-width: 820px) {
+    .feed-cols--3 { --feed-cols: 2; }
+    .feed-cols--4 { --feed-cols: 3; }
+    .feed-cols--5 { --feed-cols: 4; }
+    .feed-cols--6 { --feed-cols: 5; }
+}
+
 /* Grid */
 .feed-layout--grid {
     display: grid !important;
     grid-template-columns: repeat(var(--feed-cols), minmax(0, 1fr)) !important;
     gap: var(--feed-gap) !important;
-}
-@container feedivo (max-width: 540px) {
-    .feed-layout--grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 }
 .feed-layout--grid.feed-variant--seamless { gap: 0 !important; }
 .feed-layout--grid.feed-variant--seamless .post-card { border-radius: 0 !important; }
@@ -117,6 +155,12 @@
     grid-column: span 2 !important;
     grid-row: span 2 !important;
 }
+/* Bei einer Spalte gibt es nichts zu verdoppeln — der Span erzwänge sonst eine
+   zweite Spalte. Steht nach der Regel darüber, gleiche Spezifität. */
+.feed-cols--1.feed-variant--mosaic .post-card:nth-child(7n + 1) {
+    grid-column: span 1 !important;
+    grid-row: span 1 !important;
+}
 
 /* Masonry über CSS-Grid; Kacheln behalten ihr natürliches Verhältnis. Ohne JS
    bleibt es ein gewöhnliches Raster, erst `is-masonry` versetzt die Kacheln
@@ -127,14 +171,9 @@
     gap: var(--feed-gap) !important;
     align-items: start !important;
 }
-@container feedivo (max-width: 540px) {
-    .feed-layout--masonry { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-}
-/* Der Zeilenabstand steckt im berechneten Span. */
-.feed-layout--masonry.is-masonry {
-    grid-auto-rows: 1px !important;
-    row-gap: 0 !important;
-}
+/* Den Versatz schaltet JS ein, indem es grid-auto-rows und row-gap inline
+   setzt — nicht über eine Klasse: die stünde beim Zuschnitt durch einen
+   CSS-Optimierer nicht im HTML und die Regel wäre weg. */
 .feed-layout--masonry .post-card {
     display: block !important;
     width: 100% !important;
@@ -195,12 +234,12 @@
 .feed-carousel-arrow:disabled { opacity: .35 !important; cursor: default !important; }
 .feed-carousel-prev { left: .4rem !important; }
 .feed-carousel-next { right: .4rem !important; }
-/* Schmaler Container: genau eine Kachel, abzüglich des Anschnitts. */
-@container feedivo (max-width: 540px) {
-    .feed-layout--carousel .post-card { flex-basis: calc(100% - var(--feed-peek)) !important; }
-}
+/* Bühne: eine große Slide, gedeckelt auf 520px. Der Anschnitt wird von der
+   gedeckelten Breite abgezogen, nicht mit ihr verglichen — sonst gewinnt die
+   Kappe, sobald der Container breiter als rund 570px ist, und der Schalter
+   bliebe wirkungslos. */
 .feed-layout--carousel.feed-variant--hero .post-card {
-    flex-basis: min(calc(100% - var(--feed-peek)), 520px) !important;
+    flex-basis: calc(min(100%, 520px) - var(--feed-peek)) !important;
 }
 
 /* Karten-Variante im Karussell: kein Anheben beim Überfahren, der Zoom bleibt;
@@ -236,16 +275,6 @@
 }
 @container feedivo (max-width: 540px) {
     .feed-layout--carousel.feed-variant--strip .post-card { height: 240px !important; }
-}
-
-/* Tablet-breite Container: eine Spalte weniger als eingestellt — zwischen dem
-   mobilen Zweispalter und der vollen Desktop-Zahl. */
-@container feedivo (min-width: 540.02px) and (max-width: 820px) {
-    .feed-layout--grid    { grid-template-columns: repeat(calc(var(--feed-cols) - 1), minmax(0, 1fr)) !important; }
-    .feed-layout--masonry { grid-template-columns: repeat(calc(var(--feed-cols) - 1), minmax(0, 1fr)) !important; }
-    .feed-layout--carousel .post-card {
-        flex-basis: calc((100% - (var(--feed-cols) - 2) * var(--feed-gap) - var(--feed-peek)) / (var(--feed-cols) - 1)) !important;
-    }
 }
 
 /* Seitenverhältnis (Grid und Karussell; Masonry bleibt immer im Original) */
@@ -616,7 +645,15 @@ svg.bi {
     padding: 0 !important;
     cursor: pointer !important;
 }
-.post-row__caption { color: var(--feed-text) !important; font-size: .95rem !important; line-height: 1.5 !important; white-space: pre-line !important; }
+/* Ein langer Nutzername ohne Trennstelle liefe in schmalen Spalten über den
+   Rand — pre-line erhält Umbrüche, bricht aber keine Wörter. */
+.post-row__caption {
+    color: var(--feed-text) !important;
+    font-size: .95rem !important;
+    line-height: 1.5 !important;
+    white-space: pre-line !important;
+    overflow-wrap: anywhere !important;
+}
 .post-row__author { font-weight: 600 !important; color: var(--feed-text) !important; }
 
 /* Zeitstrahl-Variante: gestapelt, mit vollem Text; das Medium bekommt eine
@@ -655,24 +692,27 @@ svg.bi {
 .feedivo-lightbox {
     position: fixed !important;
     inset: 0 !important;
+    /* dvh folgt der ein- und ausklappenden Browserleiste; ohne das ist die
+       Karte auf iOS oben und unten angeschnitten. vh bleibt als Vorstufe. */
+    height: 100vh !important;
+    height: 100dvh !important;
     z-index: 99999 !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    padding: 24px !important;
+    /* Oben Platz für den Schließen-Knopf, der mobil über der Karte sitzt. */
+    padding: 3.5rem .75rem .75rem !important;
     background: rgba(15, 18, 22, .88) !important;
 }
 .feedivo-lightbox[hidden] { display: none !important; }
-/* Sperrt das Scrollen im Hintergrund, solange die Lightbox offen ist (JS setzt
-   die Klasse an <body>). */
-body.feedivo-lightbox-open { overflow: hidden !important; }
 
 .feedivo-lightbox-inner {
     position: relative !important;
     display: flex !important;
     flex-direction: column !important;
     width: min(1140px, 94vw) !important;
-    max-height: 90vh !important;
+    /* Genau der Raum, den das Overlay abzüglich seiner Polsterung anbietet. */
+    max-height: 100% !important;
     background: var(--feed-card-bg, #fff) !important;
     border-radius: 1rem !important;
     overflow: hidden !important;
@@ -693,6 +733,7 @@ body.feedivo-lightbox-open { overflow: hidden !important; }
 .feedivo-lightbox-media > video {
     width: 100% !important;
     max-height: 55vh !important;
+    max-height: 55dvh !important;
     object-fit: contain !important;
     display: block !important;
 }
@@ -704,6 +745,7 @@ body.feedivo-lightbox-open { overflow: hidden !important; }
     width: 100% !important;
     aspect-ratio: 16 / 9 !important;
     max-height: 55vh !important;
+    max-height: 55dvh !important;
 }
 .feedivo-lightbox-embed iframe {
     width: 100% !important;
@@ -834,16 +876,20 @@ body.feedivo-lightbox-open { overflow: hidden !important; }
 .feedivo-lightbox-link:hover { background: var(--feed-accent, #40b8a9) !important; color: #fff !important; }
 .feedivo-lightbox-link[hidden] { display: none !important; }
 
+/* Mobil steht der Knopf ÜBER der Karte am Rand des Overlays, nicht auf dem
+   Medium: dort liegen die Bedienelemente des Videoplayers, und auf iOS sitzt
+   die Ton-Schaltfläche genau in dieser Ecke. Ab Tablet sitzt er wieder in der
+   Karte — dort ist die Ecke die Detail-Spalte, also kein Medium. */
 .feedivo-lightbox-close {
-    position: absolute !important;
-    top: .6rem !important;
-    right: .6rem !important;
+    position: fixed !important;
+    top: max(.5rem, env(safe-area-inset-top)) !important;
+    right: max(.5rem, env(safe-area-inset-right)) !important;
     z-index: 3 !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    width: 2rem !important;
-    height: 2rem !important;
+    width: 2.5rem !important;
+    height: 2.5rem !important;
     border: 0 !important;
     border-radius: 50% !important;
     background: #fff !important;
@@ -857,9 +903,18 @@ body.feedivo-lightbox-open { overflow: hidden !important; }
 /* Desktop: zwei Spalten mit einer gemeinsamen festen Höhe, nur die Details
    scrollen. */
 @media (min-width: 768px) {
+    .feedivo-lightbox { padding: 24px !important; }
+    .feedivo-lightbox-close {
+        position: absolute !important;
+        top: .6rem !important;
+        right: .6rem !important;
+        width: 2rem !important;
+        height: 2rem !important;
+    }
     .feedivo-lightbox-inner {
         flex-direction: row !important;
         height: min(88vh, 820px) !important;
+        height: min(88dvh, 820px) !important;
         max-height: none !important;
     }
     .feedivo-lightbox-media { flex: 2 1 0 !important; min-width: 0 !important; height: 100% !important; }
@@ -910,6 +965,94 @@ body.feedivo-lightbox-open { overflow: hidden !important; }
 .feedivo-branding a:focus {
     text-decoration: underline;
     opacity: 1;
+}
+
+/* Nur im WordPress-Plugin sichtbar: Einzelbeitrag-Ansicht und die zwei
+   Hinweise. Sie stehen hier, weil dieses Blatt das einzige des Plugins ist —
+   die App lädt sie mit und benutzt sie nicht. Wie beim Hinweis darüber ohne
+   !important: das ist Inhalt im Theme-Fluss, kein Feed-Layout. */
+.feedivo-single-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 8px;
+    margin-bottom: 1em;
+}
+.feedivo-single-gallery img {
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+    display: block;
+}
+
+/* Eingebetteter Player auf der Beitragsseite: das Vorschaltbild wird beim
+   Klick gegen den iframe getauscht — vorher geht keine Anfrage hinaus. */
+.feedivo-single-embed {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    margin: 0 0 1em;
+}
+.feedivo-single-embed iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 10px;
+    display: block;
+}
+.feedivo-embed-facade {
+    position: relative;
+    display: block;
+    margin: 0 0 1em;
+    line-height: 0;
+}
+.feedivo-embed-facade img {
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+    display: block;
+}
+.feedivo-embed-play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, .55);
+    color: #fff;
+    font-size: 34px;
+    line-height: 1;
+    transition: background-color .15s ease;
+}
+.feedivo-embed-facade:hover .feedivo-embed-play { background: rgba(0, 0, 0, .78); }
+
+.feedivo-single-footer {
+    margin-top: 1em;
+    padding-top: .75em;
+    border-top: 1px solid rgba(0, 0, 0, .08);
+    font-size: .9em;
+}
+
+.feedivo-feed-missing {
+    padding: .75em 1em;
+    border: 1px dashed #d63638;
+    border-radius: 8px;
+    color: #d63638;
+    font-size: .9em;
+}
+
+.feedivo-paused-notice {
+    margin-bottom: .75rem;
+    padding: .6rem 1rem;
+    border: 1px solid #e5e7eb;
+    border-radius: .75rem;
+    background: #f8fafc;
+    color: #5b6670;
+    font-size: .85em;
+    text-align: center;
 }
 
 /* Markenfarben der Plattformen. Stehen zuletzt, damit sie gegen die gleich

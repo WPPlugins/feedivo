@@ -35,7 +35,7 @@ final class Feedivo_Elementor_Widget extends \Elementor\Widget_Base {
 
 	// Elementor loads these in the editor preview and on the frontend.
 	public function get_style_depends() {
-		return array( 'feedivo-layouts', 'feedivo' );
+		return array( 'feedivo' );
 	}
 
 	public function get_script_depends() {

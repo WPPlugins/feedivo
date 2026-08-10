@@ -32,9 +32,10 @@
 		});
 	}
 
-	/* Masonry spans and carousel arrows are added by the frontend script. The
-	   editor renders inside an iframe, so that script has to run in the iframe's
-	   own document to measure elements correctly. */
+	/* The markup already carries the carousel chrome; the frontend script wires
+	   it up and computes the masonry spans. The editor renders inside an iframe,
+	   so that script has to run in the iframe's own document to measure
+	   elements correctly. */
 	function enhance(node) {
 		if (!node) {
 			return;
@@ -88,8 +89,8 @@
 				return undefined;
 			}
 			// The rendered markup arrives asynchronously and changes with every
-			// re-render; disconnect while enhancing so the DOM edits made here
-			// do not trigger the observer again.
+			// re-render. Disconnecting while enhancing keeps a future DOM edit
+			// in there from triggering the observer again.
 			var observer = new window.MutationObserver(function () {
 				observer.disconnect();
 				enhance(node);

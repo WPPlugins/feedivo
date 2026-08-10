@@ -33,11 +33,10 @@ final class Feedivo_Renderer {
 		$items    = $this->render_items( $query, $settings );
 		$has_more = $query->max_num_pages > 1;
 
-		// Inline styles: host themes load only feed-layouts.css.
 		$paused_notice = '';
 		if ( 1 === (int) get_term_meta( $term->term_id, 'feedivo_paused', true ) ) {
 			$paused_notice = sprintf(
-				'<div class="feedivo-paused-notice" style="border:1px solid #e5e7eb;border-radius:.75rem;padding:.6rem 1rem;margin-bottom:.75rem;background:#f8fafc;color:#5b6670;font-size:.85em;text-align:center;">%s</div>',
+				'<div class="feedivo-paused-notice">%s</div>',
 				esc_html__( 'This feed is currently paused and not being updated.', 'feedivo' )
 			);
 		}
@@ -52,14 +51,14 @@ final class Feedivo_Renderer {
 		);
 		$html .= $paused_notice;
 
-		// Display modifiers on the layout container.
+		// Display modifiers on the layout container. The column count travels as
+		// a class so the breakpoint rules can use literal values.
 		$extra_class = ( 'square' === $settings['corners'] ? ' feed-corners--square' : '' )
 			. ( $settings['hover'] ? '' : ' feed-hover--off' )
 			. ( $settings['peek'] ? ' feed-peek--on' : '' );
-		$style_attr = '--feed-cols:' . (int) $settings['columns'];
-		if ( '' !== $settings['accent'] ) {
-			$style_attr .= ';--feed-accent:' . $settings['accent'];
-		}
+		$accent_attr = '' !== $settings['accent']
+			? ' style="' . esc_attr( '--feed-accent:' . $settings['accent'] ) . '"'
+			: '';
 		$autoplay_attr = $settings['autoplay'] ? '' : ' data-feed-autoplay="off"';
 
 		// Carousels have no "load more" — you swipe through them.
@@ -71,19 +70,35 @@ final class Feedivo_Renderer {
 			);
 		}
 
+		// Carousel chrome is part of the markup, not built at runtime: a used-CSS
+		// pass decides from the rendered HTML and would drop the rules.
+		$carousel_open  = '';
+		$carousel_close = '';
+		if ( 'carousel' === $family ) {
+			$carousel_open  = '<div class="feed-carousel">';
+			$carousel_close = sprintf(
+				'<button type="button" class="feed-carousel-arrow feed-carousel-prev" aria-label="%1$s" hidden disabled>&#8249;</button>'
+				. '<button type="button" class="feed-carousel-arrow feed-carousel-next" aria-label="%2$s" hidden disabled>&#8250;</button></div>',
+				esc_attr__( 'Previous', 'feedivo' ),
+				esc_attr__( 'Next', 'feedivo' )
+			);
+		}
+
 		// .feed-embed is the container-query host. The accent goes on it and on
 		// .feed-layout, because the button sits outside the inner element.
 		$html .= sprintf(
-			'<div class="feed-embed"%9$s><div class="feed-layout feed-layout--%1$s feed-variant--%2$s feed-aspect--%3$s feed-gap--%4$s%5$s feedivo-items" style="%6$s"%7$s>%8$s</div>%10$s</div>',
+			'<div class="feed-embed"%8$s>%9$s<div class="feed-layout feed-layout--%1$s feed-variant--%2$s feed-aspect--%3$s feed-gap--%4$s feed-cols--%5$d%6$s feedivo-items"%8$s%7$s>%11$s</div>%10$s%12$s</div>',
 			esc_attr( $family ),
 			esc_attr( $variant ),
 			esc_attr( $settings['aspect'] ),
 			esc_attr( $settings['gap'] ),
+			(int) $settings['columns'],
 			esc_attr( $extra_class ),
-			esc_attr( $style_attr ),
 			$autoplay_attr,
+			$accent_attr,
+			$carousel_open,
+			$carousel_close,
 			$items,
-			'' !== $settings['accent'] ? ' style="' . esc_attr( '--feed-accent:' . $settings['accent'] ) . '"' : '',
 			$load_more_html
 		);
 
@@ -96,9 +111,51 @@ final class Feedivo_Renderer {
 			);
 		}
 
+		$html .= self::lightbox_skeleton();
 		$html .= '</div>';
 
 		return $html;
+	}
+
+	/**
+	 * Empty, hidden lightbox, once per request. It is part of the markup so a
+	 * used-CSS pass on the host site keeps its rules; feed-frontend.js only
+	 * fills and shows it.
+	 *
+	 * Feedivo renders the same skeleton in views/partials/feed_lightbox.php;
+	 * bin/build-plugin.sh compares both.
+	 *
+	 * @return string
+	 */
+	public static function lightbox_skeleton() {
+		static $done = false;
+		if ( $done ) {
+			return '';
+		}
+		$done = true;
+
+		return '<div class="feedivo-lightbox" hidden>'
+			. '<div class="feedivo-lightbox-inner" role="dialog" aria-modal="true">'
+			. '<button type="button" class="feedivo-lightbox-close" aria-label="' . esc_attr__( 'Close', 'feedivo' ) . '">&times;</button>'
+			. '<div class="feedivo-lightbox-media">'
+			. '<button type="button" class="feedivo-lightbox-nav feedivo-lightbox-prev" aria-label="' . esc_attr__( 'Previous image', 'feedivo' ) . '" hidden>&#8249;</button>'
+			. '<img alt="">'
+			. '<video class="feedivo-lightbox-video" controls playsinline preload="metadata" hidden></video>'
+			. '<div class="feedivo-lightbox-embed" hidden></div>'
+			. '<a class="feedivo-lightbox-play" href="#" target="_blank" rel="noopener noreferrer" aria-hidden="true" hidden>&#9658;</a>'
+			. '<button type="button" class="feedivo-lightbox-nav feedivo-lightbox-next" aria-label="' . esc_attr__( 'Next image', 'feedivo' ) . '" hidden>&#8250;</button>'
+			. '<span class="feedivo-lightbox-count" hidden></span>'
+			. '</div>'
+			. '<div class="feedivo-lightbox-details">'
+			. '<div class="feedivo-lightbox-details-inner">'
+			. '<span class="feedivo-lightbox-badge" hidden></span>'
+			. '<p class="feedivo-lightbox-caption"></p>'
+			. '<div class="feedivo-lightbox-date"></div>'
+			. '<a class="feedivo-lightbox-link" href="#" target="_blank" rel="noopener noreferrer" hidden></a>'
+			. '</div>'
+			. '</div>'
+			. '</div>'
+			. '</div>';
 	}
 
 	/**
@@ -137,7 +194,8 @@ final class Feedivo_Renderer {
 
 		$settings = array(
 			'style'      => $style,
-			'columns'    => min( 6, max( 2, (int) ( $display['columns'] ?? 4 ) ) ),
+			// One column is valid: the feed then shows a single post at any width.
+			'columns'    => min( 6, max( 1, (int) ( $display['columns'] ?? 4 ) ) ),
 			'aspect'     => $aspect,
 			'gap'        => $gap,
 			'limit'      => min( 50, max( 1, (int) ( $display['limit'] ?? 12 ) ) ),
@@ -227,7 +285,7 @@ final class Feedivo_Renderer {
 			$overrides['style'] = sanitize_key( $args['style'] );
 		}
 		if ( isset( $args['columns'] ) && (int) $args['columns'] > 0 ) {
-			$overrides['columns'] = min( 6, max( 2, (int) $args['columns'] ) );
+			$overrides['columns'] = min( 6, max( 1, (int) $args['columns'] ) );
 		}
 		if ( isset( $args['limit'] ) && (int) $args['limit'] > 0 ) {
 			$overrides['limit'] = min( 50, max( 1, (int) $args['limit'] ) );

@@ -4,7 +4,7 @@ Tags: instagram, facebook, social feed, youtube, pinterest
 Requires at least: 6.3
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.16.1
+Stable tag: 1.17.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -87,7 +87,7 @@ Everything the plugin created is removed: synced posts, feed categories and the 
 
 = Why is my feed not displayed correctly? =
 
-If a feed looks different from the preview, appears incomplete or does not respond as expected, a caching or performance plugin may have changed files needed for its display. First clear all website caches and reload the page. If the problem remains, exclude Feedivo from CSS and JavaScript optimization in your performance plugin. Feedivo 1.14.0 and later can automatically recover from many styling changes. More help is available in the Feedivo documentation.
+If a feed looks different from the preview, appears incomplete or does not respond as expected, first clear all website caches and reload the page. Since Feedivo 1.17.0 a feed keeps its styling even when a performance plugin removes unused CSS, and Feedivo also opts out of CSS optimization in the common ones. If the problem remains, exclude Feedivo from CSS and JavaScript optimization in your performance plugin. More help is available in the Feedivo documentation.
 
 == External services ==
 
@@ -106,6 +106,13 @@ Terms of Service: https://feedivo.de/agb
 Privacy Policy: https://feedivo.de/datenschutz
 
 == Changelog ==
+
+= 1.17.0 =
+* Feeds keep their styling when a performance plugin removes unused CSS: the lightbox and the carousel controls are now part of the page instead of being built after it loads.
+* The plugin ships one stylesheet and one script instead of two of each — fewer requests, less to go wrong.
+* Feeds can be set to a single column, showing exactly one post at a time at every screen size.
+* "Peek at next post" now works for the Stage style at every width.
+* On phones the lightbox is no longer cut off at the top and bottom, and its close button no longer sits on top of the video controls.
 
 = 1.16.1 =
 * The first sync now runs immediately after connecting, so your feed content appears right away instead of waiting for the next background sync.
@@ -209,6 +216,9 @@ Privacy Policy: https://feedivo.de/datenschutz
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.17.0 =
+Feeds survive "remove unused CSS" passes, single-column feeds are possible, and the lightbox fits on phones.
 
 = 1.16.1 =
 The first sync runs immediately after connecting, and videos start playing when the lightbox opens.

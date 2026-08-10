@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Feedivo 1.16.1\n"
+"Project-Id-Version: Feedivo 1.17.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/feedivo\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -530,4 +530,25 @@ msgstr ""
 
 #: includes/class-feedivo-elementor-widget.php:21
 msgid "Feedivo Feed"
+msgstr ""
+
+#: includes/class-feedivo-frontend.php:59
+msgid "Post"
+msgstr ""
+
+#: includes/class-feedivo-frontend.php:60
+msgid "Image"
+msgstr ""
+
+#. translators: joins a position and a total, as in "Image 2 of 5"
+#: includes/class-feedivo-frontend.php:62
+msgid "of"
+msgstr ""
+
+#: includes/class-feedivo-renderer.php:82
+msgid "Previous"
+msgstr ""
+
+#: includes/class-feedivo-renderer.php:83
+msgid "Next"
 msgstr ""
