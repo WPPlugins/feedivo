@@ -3,7 +3,7 @@
  * Plugin Name:       Feedivo
  * Plugin URI:        https://feedivo.de/wordpress
  * Description:       Show your Instagram, Facebook, Threads, Pinterest and YouTube feeds from your Feedivo account. Setup is one connection ID.
- * Version:           1.17.1
+ * Version:           1.17.2
  * Requires at least: 6.3
  * Requires PHP:      7.4
  * Author:            Feedivo
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'FEEDIVO_VERSION', '1.17.1' );
+define( 'FEEDIVO_VERSION', '1.17.2' );
 define( 'FEEDIVO_PLUGIN_FILE', __FILE__ );
 define( 'FEEDIVO_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FEEDIVO_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -44,7 +44,7 @@ require_once FEEDIVO_PLUGIN_DIR . 'includes/class-feedivo-admin-page.php';
 require_once FEEDIVO_PLUGIN_DIR . 'includes/class-feedivo-plugin.php';
 
 /**
- * The sync engine runs in short, resumable slices every five minutes.
+ * Add the plugin's five-minute cron interval.
  *
  * @param array $schedules Registered cron schedules.
  * @return array
@@ -61,9 +61,7 @@ add_filter( 'cron_schedules', 'feedivo_cron_schedules' );
 register_activation_hook( __FILE__, 'feedivo_activate' );
 register_deactivation_hook( __FILE__, 'feedivo_deactivate' );
 
-/**
- * Activation: register rewrite-relevant types before flushing, schedule cron.
- */
+/** Register the post type, flush rewrite rules and schedule the sync cron. */
 function feedivo_activate() {
 	Feedivo_Post_Type::register();
 	flush_rewrite_rules();
@@ -74,9 +72,7 @@ function feedivo_activate() {
 	}
 }
 
-/**
- * Deactivation: clear cron and the sync lock; content and options stay.
- */
+/** Clear cron and the sync lock; content and options stay. */
 function feedivo_deactivate() {
 	wp_clear_scheduled_hook( 'feedivo_sync_event' );
 	wp_clear_scheduled_hook( 'feedivo_sync_tick' );

@@ -1,8 +1,7 @@
 <?php
 /**
- * Block editor integration: the "Feedivo Feed" block. Rendering goes through
- * the shared renderer, so the output matches the shortcode and the Elementor
- * widget.
+ * Block editor integration: the "Feedivo Feed" block. Renders through the
+ * shared renderer, so the output matches shortcode and Elementor widget.
  *
  * @package Feedivo
  */
@@ -41,9 +40,8 @@ final class Feedivo_Block {
 	}
 
 	/**
-	 * Feed list and URLs for the editor. Hooked late enough that the script is
-	 * registered, and only in the editor so the term query stays out of every
-	 * other request.
+	 * Feed list and URLs for the editor. Runs only in the editor, so the term
+	 * query stays out of every other request.
 	 */
 	public static function localize_editor() {
 		wp_localize_script(

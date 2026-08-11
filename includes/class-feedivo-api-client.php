@@ -1,8 +1,7 @@
 <?php
 /**
- * Thin HTTP client for the Feedivo API: `{data, meta, errors}` envelope in,
- * decoded array or WP_Error out. Each bound connection has its own token,
- * so all calls take one explicitly.
+ * HTTP client for the Feedivo API: `{data, meta, errors}` envelope in, decoded
+ * array or WP_Error out. Every call takes the token of one connection.
  *
  * @package Feedivo
  */
@@ -66,11 +65,7 @@ final class Feedivo_Api_Client {
 	}
 
 	/**
-	 * Headers for an authenticated call.
-	 *
-	 * The plugin version travels with every request, not just the handshake:
-	 * updates arrive from the plugin directory without one, so Feedivo would
-	 * otherwise keep showing the version installed on the day of connecting.
+	 * Headers for an authenticated call; the plugin version travels with each one.
 	 *
 	 * @param string $token Bearer token of the connection.
 	 * @return array<string, string>
@@ -96,9 +91,7 @@ final class Feedivo_Api_Client {
 	 * Classify an API error for connection-status handling.
 	 *
 	 * @param WP_Error $error Error returned by a client method.
-	 * @return string 'auth' (token revoked/deleted — only a new handshake heals),
-	 *                'paused' (connection paused by the owner's plan) or
-	 *                'transient' (network/5xx/rate limit — retry next run).
+	 * @return string 'auth' (needs a new handshake), 'paused' or 'transient'.
 	 */
 	public static function error_kind( WP_Error $error ) {
 		$data = (array) $error->get_error_data();
@@ -155,8 +148,8 @@ final class Feedivo_Api_Client {
 
 	/**
 	 * @param array|WP_Error $response wp_remote_* result.
-	 * @return array|WP_Error Decoded envelope; WP_Error carries the HTTP status
-	 *                        in its data (the sync flags a 401'd connection).
+	 * @return array|WP_Error Decoded envelope; a WP_Error carries the HTTP
+	 *                        status and the API error code in its data.
 	 */
 	private function parse( $response ) {
 		if ( is_wp_error( $response ) ) {
@@ -176,7 +169,6 @@ final class Feedivo_Api_Client {
 				$message,
 				array(
 					'status' => $code,
-					// Machine-readable error code (e.g. entitlement_paused).
 					'code'   => is_array( $body ) ? (string) ( $body['errors'][0]['code'] ?? '' ) : '',
 				)
 			);

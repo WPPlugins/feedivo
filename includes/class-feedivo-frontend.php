@@ -18,14 +18,12 @@ final class Feedivo_Frontend {
 		add_filter( 'the_content', array( __CLASS__, 'singular_content' ) );
 
 		// Keep optimization plugins away from the stylesheet. The layout does not
-		// depend on this: every selector that styles something appears in the
-		// rendered HTML, so a "used CSS" pass keeps it. These filters just avoid
-		// the detour.
+		// depend on it: every styling selector appears in the rendered HTML.
 		add_filter( 'style_loader_tag', array( __CLASS__, 'guard_style_tag' ), 10, 2 );
 		// Minify/combine.
 		add_filter( 'rocket_exclude_css', array( __CLASS__, 'exclude_css_paths' ) );
 		add_filter( 'autoptimize_filter_css_exclude', array( __CLASS__, 'exclude_css_autoptimize' ) );
-		// Remove Unused CSS — a different stage, with its own filter per plugin.
+		// Remove Unused CSS: a separate stage with its own filter per plugin.
 		add_filter( 'rocket_rucss_external_exclusions', array( __CLASS__, 'exclude_css_paths' ) );
 		add_filter( 'perfmatters_rucss_excluded_stylesheets', array( __CLASS__, 'exclude_css_paths' ) );
 		add_filter( 'litespeed_optm_css_excludes', array( __CLASS__, 'exclude_css_paths' ) );
@@ -39,8 +37,8 @@ final class Feedivo_Frontend {
 		if ( wp_style_is( 'feedivo', 'registered' ) ) {
 			return;
 		}
-		// One stylesheet and one script — both shipped with the plugin, nothing
-		// loads remotely. The handle name is referenced by blocks/feed/block.json.
+		// One stylesheet and one script, both shipped with the plugin. The handle
+		// names are referenced by block.json.
 		wp_register_style( 'feedivo', FEEDIVO_PLUGIN_URL . 'assets/css/feed-layouts.css', array(), FEEDIVO_VERSION );
 		wp_register_script( 'feedivo', FEEDIVO_PLUGIN_URL . 'assets/js/feed-frontend.js', array(), FEEDIVO_VERSION, true );
 		wp_localize_script(
@@ -66,8 +64,8 @@ final class Feedivo_Frontend {
 	}
 
 	/**
-	 * Marks the styles as off-limits for optimization plugins. Each attribute
-	 * is honoured by one of them and ignored by the rest.
+	 * Marks the styles as off-limits for optimization plugins; each attribute
+	 * is honoured by one of them.
 	 *
 	 * @param string $tag    Complete <link> tag.
 	 * @param string $handle Style handle.
@@ -81,9 +79,8 @@ final class Feedivo_Frontend {
 	}
 
 	/**
-	 * Path of the stylesheet, for every filter that takes a list of paths or
-	 * URL fragments: WP Rocket (minify and Remove Unused CSS), Perfmatters and
-	 * LiteSpeed all match loosely on a substring.
+	 * Path of the stylesheet, for every filter that takes paths or URL
+	 * fragments and matches loosely on a substring.
 	 *
 	 * @param mixed $excluded List of paths, as passed by the filter.
 	 * @return array
@@ -96,7 +93,7 @@ final class Feedivo_Frontend {
 	}
 
 	/**
-	 * Autoptimize: exclude the stylesheet from aggregation/minification.
+	 * Autoptimize: exclude the stylesheet from aggregation.
 	 *
 	 * @param string $excluded Comma-separated URL substrings.
 	 * @return string

@@ -2,8 +2,7 @@
 /**
  * Custom post type `feedivo_post` (synced social posts, read-only) and the
  * taxonomy `feedivo_feed` (one term per Feedivo feed). The sync engine owns
- * the whole lifecycle — users can browse the posts in wp-admin but cannot
- * create, edit or delete them.
+ * the lifecycle; the UI cannot create, edit or delete them.
  *
  * @package Feedivo
  */
@@ -19,8 +18,8 @@ final class Feedivo_Post_Type {
 	const REWRITE_OPTION  = 'feedivo_rewrite_version';
 	const REWRITE_VERSION = '2';
 
-	// Display fields live in one serialized row; lookup key and pinned flag
-	// stay standalone because they are joined and ordered on in SQL.
+	// Display fields share one serialized row; lookup key and pinned flag stay
+	// standalone because SQL joins and orders on them.
 	const META_DATA       = '_feedivo_data';
 	const META_SEEN       = '_feedivo_seen';
 	const META_SOURCE_KEY = '_feedivo_source_key';
@@ -52,8 +51,7 @@ final class Feedivo_Post_Type {
 				),
 				'description'  => __( 'Social media posts synced from Feedivo.', 'feedivo' ),
 				'public'       => true,
-				// Archive enabled so theme builders (e.g. Elementor) can
-				// target archive + single templates for the post type.
+				// Archive enabled so theme builders can target its templates.
 				'has_archive'  => true,
 				'show_in_rest' => false,
 				'menu_icon'    => 'dashicons-format-gallery',
@@ -190,15 +188,24 @@ final class Feedivo_Post_Type {
 	}
 
 	/**
-	 * An external player URL that may be framed — empty for every other host.
-	 * The host is checked on read as well as on write, so a stored URL from an
-	 * unlisted host is dropped without waiting for a re-sync.
+	 * An external player URL that may be framed, empty for every other host.
+	 * Checked on read and on write.
 	 *
 	 * @param string $url Candidate player URL.
 	 * @return string
 	 */
 	public static function safe_embed_url( string $url ) {
-		$url  = esc_url_raw( $url );
+		$url = esc_url_raw( $url );
+
+		// A backslash or whitespace ends the authority in a browser but not in
+		// wp_parse_url(); both drop out before the host is compared.
+		if ( '' === $url || preg_match( '~[\\\\\s]~', $url ) ) {
+			return '';
+		}
+		if ( 'https' !== strtolower( (string) wp_parse_url( $url, PHP_URL_SCHEME ) ) ) {
+			return '';
+		}
+
 		$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
 
 		return in_array( $host, self::EMBED_HOSTS, true ) ? $url : '';

@@ -1,10 +1,7 @@
 <?php
 /**
- * Typed access to the plugin's options; all are stored with autoload=off.
- *
- * A site can bind several connections, each with its own token, so they are
- * kept as a map keyed by connection UUID. A connection is 'active', 'paused'
- * or 'error' (needs a new handshake).
+ * Typed access to the plugin's options, all stored with autoload=off.
+ * Connections are a map keyed by connection UUID, each with its own token.
  *
  * @package Feedivo
  */
@@ -35,7 +32,7 @@ final class Feedivo_Settings {
 	}
 
 	/**
-	 * Add or replace one connection (e.g. after a (re-)bind).
+	 * Add or replace one connection.
 	 *
 	 * @param string $uuid Connection UUID.
 	 * @param array  $data { token, name, status, ... }.
@@ -94,8 +91,7 @@ final class Feedivo_Settings {
 	}
 
 	/**
-	 * Set a connection's status: 'active', 'paused' or 'error'. No-op when
-	 * nothing changes.
+	 * Set a connection's status; no-op when nothing changes.
 	 *
 	 * @param string $uuid    Connection UUID.
 	 * @param string $status  active|paused|error.
@@ -162,10 +158,7 @@ final class Feedivo_Settings {
 		self::set( self::OPT_LAST_SYNC, $summary );
 	}
 
-	/**
-	 * Forget the whole connection (all tokens + sync state). Content removal is
-	 * the caller's job (the purge phase).
-	 */
+	/** Forget all connections and the sync state; content removal is the caller's job. */
 	public static function disconnect() {
 		delete_option( self::OPT_INTEGRATIONS );
 		delete_option( self::OPT_SYNC_STATE );
@@ -173,7 +166,7 @@ final class Feedivo_Settings {
 
 	/**
 	 * Write an option with autoload off. update_option() keeps an existing
-	 * autoload flag, so a missing option is created first.
+	 * autoload flag, so a missing option is added first.
 	 *
 	 * @param string $option Option name.
 	 * @param mixed  $value  Option value.

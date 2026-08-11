@@ -488,9 +488,8 @@ final class Feedivo_Admin_Page {
 	}
 
 	/**
-	 * Render the redirect notice. Read-only display of our own redirect
-	 * parameters — no state is changed, so no nonce is involved; the codes are
-	 * matched against a fixed map and every value is escaped on output.
+	 * Render the redirect notice. Display only, so no nonce; codes are matched
+	 * against a fixed map and every value is escaped on output.
 	 */
 	public static function notices() {
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- display only, see docblock.
@@ -541,9 +540,8 @@ final class Feedivo_Admin_Page {
 	}
 
 	/**
-	 * Check each connection against the API when the settings page is opened,
-	 * so its real state shows up right away. Throttled; 'error' rows are
-	 * skipped — a dead token only heals via a new handshake.
+	 * Check each connection against the API when the settings page is opened.
+	 * Throttled; 'error' rows are skipped, they only heal via a handshake.
 	 */
 	private static function refresh_statuses() {
 		if ( get_transient( 'feedivo_status_checked' ) ) {

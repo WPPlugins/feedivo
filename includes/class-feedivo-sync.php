@@ -42,10 +42,9 @@ final class Feedivo_Sync {
 	}
 
 	/**
-	 * Run a slice in the current request so fresh content is visible right
-	 * away, independent of WP-Cron. Falls back to scheduling when another
-	 * run holds the lock. A queued purge that finishes within the slice is
-	 * followed by a second slice that fetches the fresh content.
+	 * Run a slice in the current request, independent of WP-Cron; falls back to
+	 * scheduling when another run holds the lock. A purge that finishes inside
+	 * the slice is followed by a second one that fetches content.
 	 *
 	 * @return bool Whether a slice ran in this request.
 	 */
@@ -78,8 +77,7 @@ final class Feedivo_Sync {
 
 	/**
 	 * Disconnect one connection: forget its token, strip it from every feed's
-	 * coverage and reconcile synchronously so the removal is visible right
-	 * away. The last connection triggers a full purge instead.
+	 * coverage and reconcile synchronously. The last one triggers a full purge.
 	 *
 	 * @param string $uuid Connection UUID.
 	 */
@@ -535,8 +533,7 @@ final class Feedivo_Sync {
 					// External player URLs; a change must trigger a re-sync.
 					wp_list_pluck( (array) ( $api_post['media'] ?? array() ), 'embed_url' ),
 					// Whether a file is offered at all, not which address it has:
-					// a video that only becomes downloadable after the first
-					// import has to reach an already synced post.
+					// provider URLs rotate on every fetch.
 					array_map(
 						static function ( $media ) {
 							return empty( $media['url'] ) ? 0 : 1;
@@ -870,7 +867,7 @@ final class Feedivo_Sync {
 	private static function log_error( array &$state, string $message ) {
 		$state['errors']   = (array) ( $state['errors'] ?? array() );
 		$state['errors'][] = $message;
-		// Keep the NEWEST 20 — the most recent errors are the diagnostic ones.
+		// Keep the newest 20.
 		$state['errors']   = array_slice( $state['errors'], -20 );
 	}
 

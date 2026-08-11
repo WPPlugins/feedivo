@@ -10,10 +10,8 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 }
 
 /**
- * Remove everything the plugin created.
- *
- * Wrapped in a function so nothing leaks into the global scope; uninstall.php
- * is included from within WordPress' own request.
+ * Remove everything the plugin created. Wrapped in a function so nothing
+ * leaks into the global scope of the including request.
  */
 function feedivo_uninstall_cleanup() {
 	// Uninstall runs in a single request and a large site holds thousands of
@@ -28,7 +26,7 @@ function feedivo_uninstall_cleanup() {
 	register_post_type( 'feedivo_post', array( 'public' => false ) );
 	register_taxonomy( 'feedivo_feed', 'feedivo_post', array( 'public' => false ) );
 
-	// Posts + their attachments, batched: a large site can hold thousands.
+	// Posts and their attachments, batched.
 	while ( true ) {
 		$post_ids = get_posts(
 			array(

@@ -1,9 +1,8 @@
 <?php
 /**
  * Sideloads post media into the media library: images, video posters and
- * video files (embed-only videos like YouTube keep just the poster).
- * Deduplication is keyed on media identity (post + position + variant), so
- * re-syncs never re-download; attachments belong to exactly one synced post.
+ * video files; embed-only videos keep just the poster. Deduplicated on media
+ * identity (post + position + variant), so re-syncs never re-download.
  *
  * @package Feedivo
  */
@@ -22,9 +21,9 @@ final class Feedivo_Media {
 	 * @param int    $post_id    Local post ID.
 	 * @param array  $api_post   Post payload from the Feedivo API.
 	 * @param string $source_key "platform:external_id".
-	 * @return true|WP_Error True when every item is present locally; the first
-	 *                       error otherwise (caller must not persist the
-	 *                       payload hash then, so the next run retries).
+	 * @return true|WP_Error True when every item is present locally, the first
+	 *                       error otherwise. On an error the caller must not
+	 *                       persist the payload hash.
 	 */
 	public static function sync_post_media( int $post_id, array $api_post, string $source_key ) {
 		$items = self::media_items( $api_post );

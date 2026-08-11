@@ -1,7 +1,7 @@
 <?php
 /**
- * Renders a feed from the locally synced posts. Used by the shortcode, the
- * Elementor widget and the load-more endpoint. A style id is
+ * Renders a feed from the locally synced posts, for the shortcode, the block,
+ * the Elementor widget and the load-more endpoint. A style id is
  * "<family>-<variant>" and maps to container classes by convention.
  *
  * @package Feedivo
@@ -71,7 +71,7 @@ final class Feedivo_Renderer {
 		}
 
 		// Carousel chrome is part of the markup, not built at runtime: a used-CSS
-		// pass decides from the rendered HTML and would drop the rules.
+		// pass decides from the rendered HTML.
 		$carousel_open  = '';
 		$carousel_close = '';
 		if ( 'carousel' === $family ) {
@@ -118,12 +118,9 @@ final class Feedivo_Renderer {
 	}
 
 	/**
-	 * Empty, hidden lightbox, once per request. It is part of the markup so a
+	 * Empty, hidden lightbox, once per request. Part of the markup so a
 	 * used-CSS pass on the host site keeps its rules; feed-frontend.js only
 	 * fills and shows it.
-	 *
-	 * Feedivo renders the same skeleton in views/partials/feed_lightbox.php;
-	 * bin/build-plugin.sh compares both.
 	 *
 	 * @return string
 	 */
@@ -183,9 +180,8 @@ final class Feedivo_Renderer {
 		$display = get_term_meta( $term->term_id, 'feedivo_display', true );
 		$display = is_array( $display ) ? $display : array();
 
-		// Style ids are "<family>-<variant>" and become CSS class names, so they
-		// are normalised the same way as a shortcode override — the value is
-		// escaped on output either way, this just keeps junk out of the markup.
+		// Style ids become CSS class names and are normalised like a shortcode
+		// override; the value is escaped on output either way.
 		$style      = sanitize_key( (string) ( $display['style'] ?? '' ) );
 		$style      = '' !== $style ? $style : 'grid-classic';
 		$aspect     = in_array( $display['aspect'] ?? '', self::ASPECTS, true ) ? $display['aspect'] : 'square';
@@ -348,7 +344,7 @@ final class Feedivo_Renderer {
 		$type      = (string) ( $data['type'] ?? '' );
 		$author    = (string) ( $data['author'] ?? '' );
 		$caption   = $this->caption_text( $post );
-		$date      = get_the_date( 'd.m.Y', $post ); // matches Feedivo's format_date()
+		$date      = get_the_date( 'd.m.Y', $post ); // d.m.Y
 		$thumb     = get_the_post_thumbnail_url( $post, 'medium_large' );
 
 		if ( $lightbox ) {
@@ -413,7 +409,7 @@ final class Feedivo_Renderer {
 		$type      = (string) ( $data['type'] ?? '' );
 		$author    = (string) ( $data['author'] ?? '' );
 		$caption   = $this->caption_text( $post );
-		$date      = get_the_date( 'd.m.Y', $post ); // matches Feedivo's format_date()
+		$date      = get_the_date( 'd.m.Y', $post ); // d.m.Y
 		$thumb     = get_the_post_thumbnail_url( $post, 'medium_large' );
 
 		$html = '<article class="post-row">';

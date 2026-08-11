@@ -20,10 +20,6 @@
 		return;
 	}
 
-	// Eigene Adresse merken, solange currentScript noch gilt — daraus leitet das
-	// Sicherheitsnetz die Adresse des Stylesheets ab.
-	var ownSrc = (document.currentScript && document.currentScript.src) || '';
-
 	function i18n(key, fallback) {
 		var table = (window.feedivoFront && window.feedivoFront.i18n) || {};
 		return table[key] || fallback;
@@ -565,36 +561,6 @@
 			});
 	}
 
-	/* ---- Sicherheitsnetz gegen CSS-Zuschnitt ---------------------------- */
-
-	// Die Prüfmarke passt zu keinem Markup; ein Werkzeug, das nur benutzte
-	// Regeln ausliefert, verwirft sie zwangsläufig. Fehlt sie, wird das Blatt
-	// nachgeladen — die Adresse kommt aus der eigenen Skript-URL, nicht aus
-	// einer Konfiguration, die getrennt verzögert werden könnte.
-	function ensureStyles() {
-		if (!ownSrc || document.getElementById('feedivo-css-fallback')) {
-			return;
-		}
-		if (!document.querySelector('.feed-embed, .feedivo-feed, .feedivo-widget')) {
-			return;
-		}
-
-		var probe = document.createElement('div');
-		probe.className = 'feedivo-css-marker';
-		document.body.appendChild(probe);
-		var intact = getComputedStyle(probe).getPropertyValue('--feedivo-css').trim() !== '';
-		document.body.removeChild(probe);
-		if (intact) {
-			return;
-		}
-
-		var link = document.createElement('link');
-		link.id = 'feedivo-css-fallback';
-		link.rel = 'stylesheet';
-		link.href = ownSrc.replace('/js/feed-frontend.js', '/css/feed-layouts.css');
-		document.head.appendChild(link);
-	}
-
 	/* ---- Verdrahtung ---------------------------------------------------- */
 
 	document.addEventListener('click', function (event) {
@@ -647,13 +613,6 @@
 		initAll(document);
 	} else {
 		document.addEventListener('DOMContentLoaded', function () { initAll(document); });
-	}
-
-	// Erst nach `load` prüfen: ein asynchron geladenes Blatt liegt dann vor.
-	if (document.readyState === 'complete') {
-		ensureStyles();
-	} else {
-		window.addEventListener('load', ensureStyles);
 	}
 
 	window.FeedivoFrontend = {

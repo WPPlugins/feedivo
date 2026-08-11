@@ -1,7 +1,6 @@
 <?php
 /**
- * Plugin orchestrator: wires all components and registers the Elementor widget
- * when (and only when) Elementor is active.
+ * Wires all components and registers the Elementor widget when Elementor is active.
  *
  * @package Feedivo
  */
@@ -40,7 +39,7 @@ final class Feedivo_Plugin {
 			Feedivo_Admin_Page::init();
 		}
 
-		// Fires only when Elementor is active; the widget file loads lazily.
+		// Fires only when Elementor is active.
 		add_action( 'elementor/widgets/register', array( $this, 'register_elementor_widget' ) );
 	}
 

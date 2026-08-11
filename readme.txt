@@ -4,7 +4,7 @@ Tags: instagram, facebook, social feed, youtube, pinterest
 Requires at least: 6.3
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.17.1
+Stable tag: 1.17.2
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -106,6 +106,10 @@ Terms of Service: https://feedivo.de/agb
 Privacy Policy: https://feedivo.de/datenschutz
 
 == Changelog ==
+
+= 1.17.2 =
+* Hardening: video player addresses are checked more strictly before they are embedded — only https addresses of the expected video hosts are accepted.
+* Housekeeping: removed a stylesheet fallback that could not do its job when a performance plugin renames the plugin's script file. Feeds keep their styling through the page markup itself, as they have since 1.17.0.
 
 = 1.17.1 =
 * "Sync now" fetches your content immediately instead of only scheduling a background run, so the result is visible when the page reloads.
@@ -219,6 +223,9 @@ Privacy Policy: https://feedivo.de/datenschutz
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.17.2 =
+Stricter checking of video player addresses. Nothing changes in how your feeds look or behave.
 
 = 1.17.1 =
 "Sync now" imports your content right away instead of scheduling it for later.

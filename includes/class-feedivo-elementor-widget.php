@@ -1,8 +1,7 @@
 <?php
 /**
- * Elementor widget: pick a feed, done — appearance comes from Feedivo.
- * This file is only loaded from the `elementor/widgets/register` callback,
- * so \Elementor\Widget_Base is guaranteed to exist.
+ * Elementor widget: pick a feed; appearance comes from Feedivo. Loaded only
+ * from the `elementor/widgets/register` callback, where Widget_Base exists.
  *
  * @package Feedivo
  */

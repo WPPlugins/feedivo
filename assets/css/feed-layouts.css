@@ -1,35 +1,23 @@
 /**
  * Feedivo — Darstellung eines Feeds und seiner Beitragskarten. Das EINE
- * Feed-Stylesheet: von der App geladen, vom Widget nachgeladen und mit dem
- * WordPress-Plugin ausgeliefert, damit Embeds überall gleich aussehen.
+ * Feed-Stylesheet, geteilt von App, Widget und WordPress-Plugin.
  *
- * In sich geschlossen: ausschließlich --feed-*-Eigenschaften, keine externen
- * Variablen. Jede Deklaration trägt !important, damit Theme-CSS der Host-Seite
- * sie nicht überschreibt; nur die --feed-*-Eigenschaften bleiben ungeflaggt,
- * weil eine spätere Regel sie umsetzen können muss.
+ * In sich geschlossen: nur --feed-*-Eigenschaften, keine externen Variablen.
+ * Jede Deklaration trägt !important gegen Theme-CSS der Host-Seite; die
+ * --feed-*-Eigenschaften bleiben ungeflaggt, damit spätere Regeln sie setzen.
  *
- * Ein Feed-Container sieht so aus:
+ * Container:
  *   <div class="feed-layout feed-layout--<family> feed-variant--<variant>
  *               feed-aspect--<square|portrait|tall|landscape|original>
  *               feed-gap--<tight|normal|wide> feed-cols--<1..6>"> … </div>
- * Dazu optional: .feed-corners--square (eckige Karten), .feed-hover--off
- * (kein Zoom/Anheben), .feed-peek--on (Karussell schneidet die nächste Kachel
- * an), data-feed-autoplay="off" (Karussell ohne Automatik) und --feed-accent
- * als Inline-Token (Akzentfarbe je Feed).
+ * Optional: .feed-corners--square, .feed-hover--off, .feed-peek--on,
+ * data-feed-autoplay="off" und --feed-accent als Inline-Token.
  * Familien: grid · masonry · list · carousel.
  *
- * Jeder Selektor, der etwas gestaltet, kommt im ausgelieferten HTML vor —
- * Karussell-Hülle, Pfeile und Lightbox-Gerüst werden serverseitig gerendert.
- * Werkzeuge, die „nicht benutztes CSS" entfernen, entscheiden am gerenderten
- * HTML; eine Regel, die nur zu einer erst von JS gesetzten Klasse passt, würde
- * verworfen. Zustandsklassen tragen deshalb keine Gestaltung: die zwei
- * Masonry-Eigenschaften und die Scroll-Sperre der Lightbox setzt JS inline.
+ * Jeder gestaltende Selektor kommt im ausgelieferten HTML vor; Zustandsklassen
+ * tragen keine Gestaltung. Sonst verwirft ein „nicht benutztes CSS"-Durchlauf
+ * die Regel, weil er am gerenderten HTML entscheidet.
  */
-
-/* Prüfmarke: Der Selektor kommt in keinem Markup vor. Fehlt die Regel zur
-   Laufzeit, wurde das Stylesheet beschnitten und wird nachgeladen. Nicht
-   entfernen und nicht in Markup verwenden. */
-.feedivo-css-marker { --feedivo-css: 1; }
 
 /* Gemeinsamer Rahmen aller Feed-Ausgaben, zugleich Query-Container: das Layout
    richtet sich nach seiner Breite, nicht nach dem Viewport. */
@@ -38,13 +26,10 @@
     container-name: feedivo !important;
 }
 
-/* Jede Feed-Hülle braucht eine bestimmte Breite: als Flex-Item einer
-   umbrechenden Spalten-Anordnung (flex-flow: column wrap) wird ein Element mit
-   width:auto über seine intrinsische Höhe gemessen — die ist nahe 0, weil die
-   Kachelhöhen aus aspect-ratio × Breite entstehen; der Feed kollabierte und
-   nachfolgender Inhalt läge darüber. Bewusst ohne !important: eine von der
-   Host-Seite gesetzte Breite gewinnt. Die gedoppelte Elementor-Klasse macht die
-   Regel ladereihenfolge-fest gegen Elementors Basis-CSS. */
+/* Jede Feed-Hülle braucht eine ausdrückliche Breite: als Flex-Item einer
+   umbrechenden Spalten-Anordnung kollabiert width:auto auf nahezu null. Ohne
+   !important, damit eine von der Host-Seite gesetzte Breite gewinnt; die
+   gedoppelte Elementor-Klasse hält gegen dessen Basis-CSS. */
 .feedivo-widget,
 .feedivo-feed,
 .wp-block-feedivo-feed,
@@ -235,9 +220,7 @@
 .feed-carousel-prev { left: .4rem !important; }
 .feed-carousel-next { right: .4rem !important; }
 /* Bühne: eine große Slide, gedeckelt auf 520px. Der Anschnitt wird von der
-   gedeckelten Breite abgezogen, nicht mit ihr verglichen — sonst gewinnt die
-   Kappe, sobald der Container breiter als rund 570px ist, und der Schalter
-   bliebe wirkungslos. */
+   gedeckelten Breite abgezogen, nicht mit ihr verglichen. */
 .feed-layout--carousel.feed-variant--hero .post-card {
     flex-basis: calc(min(100%, 520px) - var(--feed-peek)) !important;
 }
@@ -925,9 +908,8 @@ svg.bi {
 }
 
 /* Emoji-Schutz: WordPress ersetzt Emoji in Bildunterschriften durch
-   <img class="emoji"> bzw. <img class="wp-smiley"> innerhalb unseres Markups
-   (auch nachträglich, per DOM-Beobachter). Sie werden hier auf Textgröße
-   festgenagelt, damit sie nie wie Beitragsmedien aussehen. */
+   <img class="emoji">/<img class="wp-smiley">. Hier auf Textgröße festgelegt,
+   damit sie nicht wie Beitragsmedien aussehen. */
 .feed-embed img.emoji,
 .feed-embed img.wp-smiley,
 .feedivo-lightbox img.emoji,
@@ -968,9 +950,7 @@ svg.bi {
 }
 
 /* Nur im WordPress-Plugin sichtbar: Einzelbeitrag-Ansicht und die zwei
-   Hinweise. Sie stehen hier, weil dieses Blatt das einzige des Plugins ist —
-   die App lädt sie mit und benutzt sie nicht. Wie beim Hinweis darüber ohne
-   !important: das ist Inhalt im Theme-Fluss, kein Feed-Layout. */
+   Hinweise. Ohne !important, das ist Inhalt im Theme-Fluss. */
 .feedivo-single-gallery {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
