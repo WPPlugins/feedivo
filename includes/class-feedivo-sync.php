@@ -277,10 +277,21 @@ final class Feedivo_Sync {
 				'fields'     => 'ids',
 			)
 		);
+		// Connections that still exist locally. A coverage entry naming anything
+		// else can never be cleared by the loop below — that only touches what
+		// answered in this run — so the term would stay forever.
+		$configured = array_keys( Feedivo_Settings::integrations() );
+
 		if ( ! is_wp_error( $local_terms ) ) {
 			foreach ( $local_terms as $term_id ) {
 				$term_id  = (int) $term_id;
 				$covering = self::covering( $term_id );
+
+				// Only alongside a successful run: without a valid answer this
+				// pass must not remove anything.
+				if ( array() !== $succeeded ) {
+					$covering = array_values( array_intersect( $covering, $configured ) );
+				}
 
 				foreach ( $succeeded as $uuid ) {
 					$in = in_array( $term_id, $returned[ $uuid ], true );

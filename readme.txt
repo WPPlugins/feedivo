@@ -4,7 +4,7 @@ Tags: instagram, facebook, social feed, youtube, pinterest
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.17.3
+Stable tag: 1.17.4
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -106,6 +106,9 @@ Terms of Service: https://feedivo.de/agb
 Privacy Policy: https://feedivo.de/datenschutz
 
 == Changelog ==
+
+= 1.17.4 =
+* Fixed feed categories staying behind after a feed was paused or a connection was removed. Their posts are now cleaned up as intended.
 
 = 1.17.3 =
 * The lightbox now follows the display settings of the feed it was opened from: accent colour, corner style and the switches for platform badge, username, caption, date and the link to the original.
@@ -228,6 +231,9 @@ Privacy Policy: https://feedivo.de/datenschutz
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.17.4 =
+Cleans up feed categories that were left behind after a feed was paused or a connection removed.
 
 = 1.17.3 =
 The lightbox now follows your feed's accent colour, corners and content switches. Also fixes colour surfaces going missing on sites that strip unused CSS.
