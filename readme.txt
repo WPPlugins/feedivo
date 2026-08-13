@@ -2,9 +2,9 @@
 Contributors: feedivo
 Tags: instagram, facebook, social feed, youtube, pinterest
 Requires at least: 6.3
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.17.2
+Stable tag: 1.17.3
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -106,6 +106,11 @@ Terms of Service: https://feedivo.de/agb
 Privacy Policy: https://feedivo.de/datenschutz
 
 == Changelog ==
+
+= 1.17.3 =
+* The lightbox now follows the display settings of the feed it was opened from: accent colour, corner style and the switches for platform badge, username, caption, date and the link to the original.
+* The username is shown in the lightbox when its switch is on. It had no place there before.
+* Fixed colour surfaces going missing on sites that strip unused CSS: colour values are now written in hex notation, which those tools keep. The lightbox background, hover surfaces and shadows were affected.
 
 = 1.17.2 =
 * Hardening: video player addresses are checked more strictly before they are embedded — only https addresses of the expected video hosts are accepted.
@@ -223,6 +228,9 @@ Privacy Policy: https://feedivo.de/datenschutz
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.17.3 =
+The lightbox now follows your feed's accent colour, corners and content switches. Also fixes colour surfaces going missing on sites that strip unused CSS.
 
 = 1.17.2 =
 Stricter checking of video player addresses. Nothing changes in how your feeds look or behave.

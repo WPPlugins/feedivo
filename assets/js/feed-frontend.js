@@ -128,16 +128,53 @@
 		count.textContent = (gallery.index + 1) + ' / ' + gallery.urls.length;
 	}
 
+	// Akzentfarbe und abgeschaltete Bestandteile gehören dem Feed, nicht dem
+	// einzelnen Beitrag. Das eine Gerüst steht außerhalb von .feed-embed und
+	// erbt von dort nichts — beides wird beim Öffnen von der geklickten Karte
+	// übernommen, damit mehrere Feeds derselben Seite ihre eigene Einstellung
+	// behalten. Ohne das Attribut gilt „alles sichtbar“.
+	function feedOf(card) {
+		var embed = card && card.closest ? card.closest('.feed-embed') : null;
+		// Die Token vom Layout lesen, nicht vom Rahmen: den Ecken-Schalter setzt
+		// .feed-corners--square nur dort, .feed-embed führt weiter den Default.
+		var layout = card && card.closest ? card.closest('.feed-layout') : null;
+		var von = layout || embed;
+		var off = embed ? embed.getAttribute('data-feed-hide') : '';
+		var stil = von ? getComputedStyle(von) : null;
+		return {
+			accent: stil ? stil.getPropertyValue('--feed-accent').trim() : '',
+			radius: stil ? stil.getPropertyValue('--feed-radius').trim() : '',
+			shows: function (part) {
+				return !off || (',' + off + ',').indexOf(',' + part + ',') === -1;
+			}
+		};
+	}
+
+	// Ein Token aufs Gerüst spiegeln; ohne Wert gilt wieder der CSS-Fallback.
+	function spiegle(box, name, wert) {
+		if (wert) {
+			box.style.setProperty(name, wert);
+		} else {
+			box.style.removeProperty(name);
+		}
+	}
+
 	function openLightbox(card) {
 		var box = getLightbox();
 		if (!box) {
 			return;
 		}
 		var badge = box.querySelector('.feedivo-lightbox-badge');
+		var author = box.querySelector('.feedivo-lightbox-author');
 		var caption = box.querySelector('.feedivo-lightbox-caption');
 		var date = box.querySelector('.feedivo-lightbox-date');
 		var link = box.querySelector('.feedivo-lightbox-link');
 		var play = box.querySelector('.feedivo-lightbox-play');
+		var details = box.querySelector('.feedivo-lightbox-details');
+
+		var feed = feedOf(card);
+		spiegle(box, '--feed-accent', feed.accent);
+		spiegle(box, '--feed-radius', feed.radius);
 
 		var d = cardPayload(card);
 		var platform = d.platform || '';
@@ -159,7 +196,7 @@
 		box.querySelector('.feedivo-lightbox-count').hidden = !multiple;
 		renderGallery(box);
 
-		if (platform && PLATFORM_ICONS[platform]) {
+		if (feed.shows('platform') && platform && PLATFORM_ICONS[platform]) {
 			badge.className = 'feedivo-lightbox-badge badge-platform-' + platform;
 			badge.innerHTML = PLATFORM_ICONS[platform] + '<span>' + label + '</span>';
 			badge.hidden = false;
@@ -168,8 +205,17 @@
 			badge.hidden = true;
 		}
 
-		caption.textContent = d.caption || '';
-		date.textContent = d.date || '';
+		// Ein leeres Element trägt seinen Außenabstand weiter und reißt eine
+		// Lücke, wo nichts steht — deshalb zusätzlich hidden.
+		var authorText = feed.shows('author') && d.author ? '@' + d.author : '';
+		var captionText = feed.shows('caption') ? (d.caption || '') : '';
+		var dateText = feed.shows('date') ? (d.date || '') : '';
+		author.textContent = authorText;
+		author.hidden = authorText === '';
+		caption.textContent = captionText;
+		caption.hidden = captionText === '';
+		date.textContent = dateText;
+		date.hidden = dateText === '';
 
 		// Player-URL wird als iframe eingesetzt, eigene Videodateien laufen
 		// inline, sonst bleibt es beim Vorschaubild mit Link auf das Original.
@@ -220,7 +266,7 @@
 			}
 		}
 
-		if (permalink) {
+		if (feed.shows('source') && permalink) {
 			link.href = permalink;
 			link.textContent = label
 				? i18n('viewOn', 'Auf %s ansehen').replace('%s', label)
@@ -228,6 +274,12 @@
 			link.hidden = false;
 		} else {
 			link.hidden = true;
+		}
+
+		// Ohne einen einzigen sichtbaren Bestandteil bliebe die Detail-Spalte als
+		// leere Fläche stehen — ab Tablet ist das ein Drittel der Karte.
+		if (details) {
+			details.hidden = badge.hidden && author.hidden && caption.hidden && date.hidden && link.hidden;
 		}
 
 		lastFocus = document.activeElement;

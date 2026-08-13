@@ -61,6 +61,18 @@ final class Feedivo_Renderer {
 			: '';
 		$autoplay_attr = $settings['autoplay'] ? '' : ' data-feed-autoplay="off"';
 
+		// Parts switched off for this feed. The cards apply them below; the
+		// lightbox sits outside .feed-embed and reads them when it opens.
+		$hidden_parts = array();
+		foreach ( $settings['components'] as $part => $on ) {
+			if ( ! $on ) {
+				$hidden_parts[] = $part;
+			}
+		}
+		$hide_attr = empty( $hidden_parts )
+			? ''
+			: ' data-feed-hide="' . esc_attr( implode( ',', $hidden_parts ) ) . '"';
+
 		// Carousels have no "load more" — you swipe through them.
 		$load_more_html = '';
 		if ( $settings['load_more'] && $has_more && 'carousel' !== $family ) {
@@ -87,7 +99,7 @@ final class Feedivo_Renderer {
 		// .feed-embed is the container-query host. The accent goes on it and on
 		// .feed-layout, because the button sits outside the inner element.
 		$html .= sprintf(
-			'<div class="feed-embed"%8$s>%9$s<div class="feed-layout feed-layout--%1$s feed-variant--%2$s feed-aspect--%3$s feed-gap--%4$s feed-cols--%5$d%6$s feedivo-items"%8$s%7$s>%11$s</div>%10$s%12$s</div>',
+			'<div class="feed-embed"%8$s%13$s>%9$s<div class="feed-layout feed-layout--%1$s feed-variant--%2$s feed-aspect--%3$s feed-gap--%4$s feed-cols--%5$d%6$s feedivo-items"%8$s%7$s>%11$s</div>%10$s%12$s</div>',
 			esc_attr( $family ),
 			esc_attr( $variant ),
 			esc_attr( $settings['aspect'] ),
@@ -99,7 +111,8 @@ final class Feedivo_Renderer {
 			$carousel_open,
 			$carousel_close,
 			$items,
-			$load_more_html
+			$load_more_html,
+			$hide_attr
 		);
 
 		// Branding backlink; the API sends the effective state.
@@ -146,6 +159,7 @@ final class Feedivo_Renderer {
 			. '<div class="feedivo-lightbox-details">'
 			. '<div class="feedivo-lightbox-details-inner">'
 			. '<span class="feedivo-lightbox-badge" hidden></span>'
+			. '<span class="feedivo-lightbox-author" hidden></span>'
 			. '<p class="feedivo-lightbox-caption"></p>'
 			. '<div class="feedivo-lightbox-date"></div>'
 			. '<a class="feedivo-lightbox-link" href="#" target="_blank" rel="noopener noreferrer" hidden></a>'
@@ -488,6 +502,7 @@ final class Feedivo_Renderer {
 			'embed'     => Feedivo_Post_Type::safe_embed_url( (string) ( $data['embed'] ?? '' ) ),
 			'platform'  => (string) ( $data['platform'] ?? '' ),
 			'type'      => (string) ( $data['type'] ?? 'image' ),
+			'author'    => (string) ( $data['author'] ?? '' ),
 			'caption'   => $caption,
 			/* translators: lightbox timestamp format (PHP date), e.g. "d.m.Y, H:i \U\h\r" in German */
 			'date'      => get_the_date( __( 'd.m.Y, H:i', 'feedivo' ), $post ),

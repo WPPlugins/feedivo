@@ -5,6 +5,8 @@
  * In sich geschlossen: nur --feed-*-Eigenschaften, keine externen Variablen.
  * Jede Deklaration trägt !important gegen Theme-CSS der Host-Seite; die
  * --feed-*-Eigenschaften bleiben ungeflaggt, damit spätere Regeln sie setzen.
+ * Farbwerte stehen als Hex (#rrggbbaa), nie als rgba(): manche Optimierer
+ * verwerfen eine Deklaration, die eine Farbfunktion mit !important kombiniert.
  *
  * Container:
  *   <div class="feed-layout feed-layout--<family> feed-variant--<variant>
@@ -75,12 +77,12 @@
     --feed-radius: 12px;
     --feed-bg: #e9eef0;
     --feed-card-bg: #fff;
-    --feed-border: rgba(31, 41, 51, .1);
+    --feed-border: #1f29331a;
     --feed-text: #1f2933;
     --feed-muted: #6b7785;
     --feed-accent: #40b8a9;
-    --feed-chip-bg: rgba(0, 0, 0, .55);
-    --feed-scrim: rgba(31, 41, 51, .82);
+    --feed-chip-bg: #0000008c;
+    --feed-scrim: #1f2933d1;
 }
 
 .feed-layout {
@@ -206,14 +208,14 @@
     padding: 0 !important;
     border: 0 !important;
     border-radius: 50% !important;
-    background: rgba(31, 41, 51, .55) !important;
+    background: #1f29338c !important;
     color: #fff !important;
     font-size: 1.5rem !important;
     line-height: 1 !important;
     cursor: pointer !important;
     transition: background-color .15s ease, opacity .15s ease !important;
 }
-.feed-carousel-arrow:hover:not(:disabled) { background: rgba(31, 41, 51, .8) !important; }
+.feed-carousel-arrow:hover:not(:disabled) { background: #1f2933cc !important; }
 .feed-carousel-arrow[hidden] { display: none !important; }
 /* Am Anfang und Ende des Streifens: sichtbar, aber wirkungslos. */
 .feed-carousel-arrow:disabled { opacity: .35 !important; cursor: default !important; }
@@ -230,7 +232,7 @@
 .feed-layout--carousel .post-card:hover { transform: none !important; box-shadow: none !important; }
 .feed-layout--carousel.feed-variant--cards { padding: 2px 2px 22px !important; }
 .feed-layout--carousel.feed-variant--cards .post-card:hover {
-    box-shadow: 0 1px 2px rgba(31, 41, 51, .05), 0 6px 18px rgba(31, 41, 51, .06) !important;
+    box-shadow: 0 1px 2px #1f29330d, 0 6px 18px #1f29330f !important;
 }
 
 /* Nahtloses Karussell: Abstand über den Token nullen, die Kachelbreite rechnet
@@ -277,7 +279,7 @@
     aspect-ratio: auto !important;
     background: var(--feed-card-bg) !important;
     border: 1px solid var(--feed-border) !important;
-    box-shadow: 0 1px 2px rgba(31, 41, 51, .05), 0 6px 18px rgba(31, 41, 51, .06) !important;
+    box-shadow: 0 1px 2px #1f29330d, 0 6px 18px #1f29330f !important;
 }
 .feed-variant--cards .post-card > img,
 .feed-variant--cards .post-card__placeholder { aspect-ratio: 1 / 1 !important; height: auto !important; }
@@ -321,7 +323,7 @@
    und bleibt damit auf den Medienbereich begrenzt. */
 .feed-variant--cards .post-card:hover {
     transform: none !important;
-    box-shadow: 0 1px 2px rgba(31, 41, 51, .05), 0 6px 18px rgba(31, 41, 51, .06) !important;
+    box-shadow: 0 1px 2px #1f29330d, 0 6px 18px #1f29330f !important;
 }
 .feed-variant--cards .post-card__hover {
     inset: 0 0 auto 0 !important;
@@ -357,7 +359,7 @@
 }
 .post-card:hover {
     transform: translateY(-3px) !important;
-    box-shadow: 0 .75rem 1.5rem rgba(31, 41, 51, .16) !important;
+    box-shadow: 0 .75rem 1.5rem #1f293329 !important;
 }
 /* Nahtlose Mosaike bleiben bündig: kein Anheben, nur Zoom und Pille. */
 .feed-variant--seamless .post-card:hover { transform: none !important; box-shadow: none !important; }
@@ -410,7 +412,7 @@ svg.bi {
     line-height: 1 !important;
     color: #fff !important;
     border-radius: 999px !important;
-    box-shadow: 0 1px 4px rgba(31, 41, 51, .28) !important;
+    box-shadow: 0 1px 4px #1f293347 !important;
 }
 /* Ersatzfüllung mit Spezifität 0, damit .badge-platform-* gewinnt. */
 :where(.post-card__chip) { background: var(--feed-chip-bg) !important; }
@@ -429,9 +431,9 @@ svg.bi {
     height: 1.6rem !important;
     font-size: .85rem !important;
     color: #fff !important;
-    background: rgba(31, 41, 51, .5) !important;
+    background: #1f293380 !important;
     border-radius: 999px !important;
-    box-shadow: 0 1px 4px rgba(31, 41, 51, .28) !important;
+    box-shadow: 0 1px 4px #1f293347 !important;
     backdrop-filter: blur(6px) !important;
     -webkit-backdrop-filter: blur(6px) !important;
 }
@@ -444,7 +446,7 @@ svg.bi {
     padding: 2.5rem .75rem .65rem !important;
     text-align: left !important;
     color: #fff !important;
-    background: linear-gradient(to top, var(--feed-scrim) 0%, rgba(31, 41, 51, .42) 55%, rgba(31, 41, 51, 0) 100%) !important;
+    background: linear-gradient(to top, var(--feed-scrim) 0%, #1f29336b 55%, #1f293300 100%) !important;
     pointer-events: none !important;
 }
 .post-card__author  { display: block !important; font-size: .72rem !important; font-weight: 700 !important; margin-bottom: .1rem !important; }
@@ -455,7 +457,7 @@ svg.bi {
     overflow: hidden !important;
     font-size: .78rem !important;
     line-height: 1.4 !important;
-    text-shadow: 0 1px 2px rgba(31, 41, 51, .4) !important;
+    text-shadow: 0 1px 2px #1f293366 !important;
 }
 .post-card__date {
     display: block !important;
@@ -491,8 +493,8 @@ svg.bi {
     padding: .2rem .4rem !important;
     border-radius: 999px !important;
     color: #fff !important;
-    background: rgba(31, 41, 51, .62) !important;
-    box-shadow: 0 1px 4px rgba(31, 41, 51, .28) !important;
+    background: #1f29339e !important;
+    box-shadow: 0 1px 4px #1f293347 !important;
     backdrop-filter: blur(6px) !important;
     -webkit-backdrop-filter: blur(6px) !important;
 }
@@ -500,9 +502,9 @@ svg.bi {
 .post-card__also-text { overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }
 .post-card__also-edit { opacity: .75 !important; }
 .post-card__also--editable { cursor: pointer !important; pointer-events: auto !important; position: relative !important; z-index: 3 !important; }
-.post-card__also--editable:hover { background: rgba(31, 41, 51, .85) !important; }
-.post-row__meta .post-card__also { color: var(--feed-muted) !important; background: rgba(31, 41, 51, .08) !important; font-weight: 500 !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
-.post-row__meta .post-card__also--editable:hover { background: rgba(31, 41, 51, .16) !important; }
+.post-card__also--editable:hover { background: #1f2933d9 !important; }
+.post-row__meta .post-card__also { color: var(--feed-muted) !important; background: #1f293314 !important; font-weight: 500 !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+.post-row__meta .post-card__also--editable:hover { background: #1f293329 !important; }
 
 .post-card__hover {
     position: absolute !important;
@@ -510,7 +512,7 @@ svg.bi {
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    background: rgba(31, 41, 51, .38) !important;
+    background: #1f293361 !important;
     opacity: 0 !important;
     transition: opacity .18s ease !important;
     /* Rein optisch: darf keine Klicks schlucken. */
@@ -526,9 +528,9 @@ svg.bi {
     line-height: 1 !important;
     white-space: nowrap !important;
     color: var(--feed-text) !important;
-    background: rgba(255, 255, 255, .94) !important;
+    background: #fffffff0 !important;
     border-radius: 999px !important;
-    box-shadow: 0 .35rem .9rem rgba(31, 41, 51, .28) !important;
+    box-shadow: 0 .35rem .9rem #1f293347 !important;
     backdrop-filter: blur(4px) !important;
     -webkit-backdrop-filter: blur(4px) !important;
     transform: translateY(8px) scale(.96) !important;
@@ -562,7 +564,7 @@ svg.bi {
 .feed-hover--off .post-row__media:hover { box-shadow: none !important; }
 /* Die Karten-Variante behält ihren Ruheschatten auch ohne Hover-Effekt. */
 .feed-hover--off.feed-variant--cards .post-card:hover {
-    box-shadow: 0 1px 2px rgba(31, 41, 51, .05), 0 6px 18px rgba(31, 41, 51, .06) !important;
+    box-shadow: 0 1px 2px #1f29330d, 0 6px 18px #1f29330f !important;
 }
 
 /* Liste */
@@ -596,7 +598,7 @@ svg.bi {
     cursor: pointer !important;
     transition: box-shadow .15s ease !important;
 }
-.post-row__media:hover { box-shadow: 0 .5rem 1rem rgba(31, 41, 51, .18) !important; }
+.post-row__media:hover { box-shadow: 0 .5rem 1rem #1f29332e !important; }
 .post-row__media:focus-visible { outline: 3px solid var(--feed-accent) !important; outline-offset: 2px !important; }
 .post-row__media .post-card__type { top: .4rem !important; right: .4rem !important; }
 .post-row__media > img { width: 100% !important; height: 100% !important; object-fit: cover !important; display: block !important; }
@@ -685,7 +687,7 @@ svg.bi {
     justify-content: center !important;
     /* Oben Platz für den Schließen-Knopf, der mobil über der Karte sitzt. */
     padding: 3.5rem .75rem .75rem !important;
-    background: rgba(15, 18, 22, .88) !important;
+    background: #0f1216e0 !important;
 }
 .feedivo-lightbox[hidden] { display: none !important; }
 
@@ -697,9 +699,11 @@ svg.bi {
     /* Genau der Raum, den das Overlay abzüglich seiner Polsterung anbietet. */
     max-height: 100% !important;
     background: var(--feed-card-bg, #fff) !important;
-    border-radius: 1rem !important;
+    /* Folgt dem Ecken-Schalter des Feeds; feed-frontend.js reicht das Token
+       beim Öffnen herein, weil die Lightbox außerhalb von .feed-embed steht. */
+    border-radius: var(--feed-radius, 1rem) !important;
     overflow: hidden !important;
-    box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, .45) !important;
+    box-shadow: 0 1.5rem 4rem #00000073 !important;
 }
 
 /* Medien-Spalte */
@@ -748,7 +752,7 @@ svg.bi {
     height: 36px !important;
     border: 0 !important;
     border-radius: 50% !important;
-    background: rgba(0, 0, 0, .55) !important;
+    background: #0000008c !important;
     color: #fff !important;
     font-size: 20px !important;
     line-height: 1 !important;
@@ -766,7 +770,7 @@ svg.bi {
     transform: translateX(-50%) !important;
     padding: 2px 10px !important;
     border-radius: 99px !important;
-    background: rgba(0, 0, 0, .55) !important;
+    background: #0000008c !important;
     color: #fff !important;
     font-size: 12px !important;
 }
@@ -784,7 +788,7 @@ svg.bi {
     width: 4.5rem !important;
     height: 4.5rem !important;
     border-radius: 50% !important;
-    background: rgba(0, 0, 0, .55) !important;
+    background: #0000008c !important;
     color: #fff !important;
     font-size: 2rem !important;
     line-height: 1 !important;
@@ -792,7 +796,7 @@ svg.bi {
     transition: background-color .15s ease, transform .15s ease !important;
 }
 .feedivo-lightbox-play:hover {
-    background: rgba(0, 0, 0, .78) !important;
+    background: #000000c7 !important;
     transform: translate(-50%, -50%) scale(1.06) !important;
     color: #fff !important;
 }
@@ -824,10 +828,20 @@ svg.bi {
     line-height: 1 !important;
     color: #fff !important;
     border-radius: 999px !important;
-    background: var(--feed-chip-bg, rgba(0, 0, 0, .55)) !important;
+    background: var(--feed-chip-bg, #0000008c) !important;
 }
 .feedivo-lightbox-badge[hidden] { display: none !important; }
 .feedivo-lightbox-badge svg { width: 13px !important; height: 13px !important; }
+
+/* Benutzername, wie auf der Karte vor der Bildunterschrift. */
+.feedivo-lightbox-author {
+    display: block !important;
+    margin-bottom: .35rem !important;
+    font-size: .85rem !important;
+    font-weight: 600 !important;
+    color: var(--feed-text, #1f2933) !important;
+}
+.feedivo-lightbox-author[hidden] { display: none !important; }
 
 .feedivo-lightbox-caption {
     white-space: pre-line !important;
@@ -880,7 +894,7 @@ svg.bi {
     font-size: 1.25rem !important;
     line-height: 1 !important;
     cursor: pointer !important;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, .3) !important;
+    box-shadow: 0 1px 4px #0000004d !important;
 }
 
 /* Desktop: zwei Spalten mit einer gemeinsamen festen Höhe, nur die Details
@@ -1001,18 +1015,18 @@ svg.bi {
     width: 72px;
     height: 72px;
     border-radius: 50%;
-    background: rgba(0, 0, 0, .55);
+    background: #0000008c;
     color: #fff;
     font-size: 34px;
     line-height: 1;
     transition: background-color .15s ease;
 }
-.feedivo-embed-facade:hover .feedivo-embed-play { background: rgba(0, 0, 0, .78); }
+.feedivo-embed-facade:hover .feedivo-embed-play { background: #000000c7; }
 
 .feedivo-single-footer {
     margin-top: 1em;
     padding-top: .75em;
-    border-top: 1px solid rgba(0, 0, 0, .08);
+    border-top: 1px solid #00000014;
     font-size: .9em;
 }
 
