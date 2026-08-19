@@ -32,7 +32,6 @@ final class Feedivo_Elementor_Widget extends \Elementor\Widget_Base {
 		return array( 'feedivo', 'instagram', 'facebook', 'threads', 'pinterest', 'youtube', 'social', 'feed' );
 	}
 
-	// Elementor loads these in the editor preview and on the frontend.
 	public function get_style_depends() {
 		return array( 'feedivo' );
 	}
@@ -57,7 +56,7 @@ final class Feedivo_Elementor_Widget extends \Elementor\Widget_Base {
 				'type'        => \Elementor\Controls_Manager::SELECT,
 				'options'     => $this->feed_options(),
 				'default'     => '',
-				'description' => __( 'Appearance (style, columns, captions, …) is configured per feed in Feedivo.', 'feedivo' ),
+				'description' => __( 'Choose the design and content for this feed in Feedivo.', 'feedivo' ),
 			)
 		);
 
@@ -71,7 +70,7 @@ final class Feedivo_Elementor_Widget extends \Elementor\Widget_Base {
 			if ( \Elementor\Plugin::$instance->editor->is_edit_mode() ) {
 				printf(
 					'<div class="feedivo-feed-missing">%s</div>',
-					esc_html__( 'Feedivo: choose a feed in the widget settings.', 'feedivo' )
+					esc_html__( 'Choose a Feedivo feed in the widget settings.', 'feedivo' )
 				);
 			}
 			return;

@@ -16,10 +16,6 @@ final class Feedivo_Renderer {
 	const ASPECTS = array( 'square', 'portrait', 'tall', 'landscape', 'original' );
 	const GAPS    = array( 'tight', 'normal', 'wide' );
 
-	/**
-	 * @param array $args ['feed' => uuid|term_id|WP_Term, 'style' => ?, 'columns' => ?, 'limit' => ?, 'page' => 1]
-	 * @return string HTML ('' when the feed is unknown).
-	 */
 	public function render( array $args ) {
 		$term = $this->resolve_term( $args['feed'] ?? '' );
 		if ( null === $term ) {
@@ -51,8 +47,6 @@ final class Feedivo_Renderer {
 		);
 		$html .= $paused_notice;
 
-		// Display modifiers on the layout container. The column count travels as
-		// a class so the breakpoint rules can use literal values.
 		$extra_class = ( 'square' === $settings['corners'] ? ' feed-corners--square' : '' )
 			. ( $settings['hover'] ? '' : ' feed-hover--off' )
 			. ( $settings['peek'] ? ' feed-peek--on' : '' );
@@ -61,8 +55,6 @@ final class Feedivo_Renderer {
 			: '';
 		$autoplay_attr = $settings['autoplay'] ? '' : ' data-feed-autoplay="off"';
 
-		// Parts switched off for this feed. The cards apply them below; the
-		// lightbox sits outside .feed-embed and reads them when it opens.
 		$hidden_parts = array();
 		foreach ( $settings['components'] as $part => $on ) {
 			if ( ! $on ) {
@@ -73,7 +65,6 @@ final class Feedivo_Renderer {
 			? ''
 			: ' data-feed-hide="' . esc_attr( implode( ',', $hidden_parts ) ) . '"';
 
-		// Carousels have no "load more" — you swipe through them.
 		$load_more_html = '';
 		if ( $settings['load_more'] && $has_more && 'carousel' !== $family ) {
 			$load_more_html = sprintf(
@@ -82,8 +73,6 @@ final class Feedivo_Renderer {
 			);
 		}
 
-		// Carousel chrome is part of the markup, not built at runtime: a used-CSS
-		// pass decides from the rendered HTML.
 		$carousel_open  = '';
 		$carousel_close = '';
 		if ( 'carousel' === $family ) {
@@ -96,8 +85,6 @@ final class Feedivo_Renderer {
 			);
 		}
 
-		// .feed-embed is the container-query host. The accent goes on it and on
-		// .feed-layout, because the button sits outside the inner element.
 		$html .= sprintf(
 			'<div class="feed-embed"%8$s%13$s>%9$s<div class="feed-layout feed-layout--%1$s feed-variant--%2$s feed-aspect--%3$s feed-gap--%4$s feed-cols--%5$d%6$s feedivo-items"%8$s%7$s>%11$s</div>%10$s%12$s</div>',
 			esc_attr( $family ),
@@ -115,7 +102,6 @@ final class Feedivo_Renderer {
 			$hide_attr
 		);
 
-		// Branding backlink; the API sends the effective state.
 		if ( ! empty( $settings['branding'] ) ) {
 			$html .= sprintf(
 				'<div class="feedivo-branding"><a href="%1$s" target="_blank" rel="noopener">%2$s <strong>Feedivo</strong></a></div>',
@@ -130,13 +116,6 @@ final class Feedivo_Renderer {
 		return $html;
 	}
 
-	/**
-	 * Empty, hidden lightbox, once per request. Part of the markup so a
-	 * used-CSS pass on the host site keeps its rules; feed-frontend.js only
-	 * fills and shows it.
-	 *
-	 * @return string
-	 */
 	public static function lightbox_skeleton() {
 		static $done = false;
 		if ( $done ) {
@@ -169,11 +148,6 @@ final class Feedivo_Renderer {
 			. '</div>';
 	}
 
-	/**
-	 * @param WP_Query $query    Prepared query.
-	 * @param array    $settings Effective display settings.
-	 * @return string
-	 */
 	public function render_items( WP_Query $query, array $settings ) {
 		$is_list = 'list' === $this->family_of( $settings['style'] );
 		$html    = '';
@@ -194,8 +168,6 @@ final class Feedivo_Renderer {
 		$display = get_term_meta( $term->term_id, 'feedivo_display', true );
 		$display = is_array( $display ) ? $display : array();
 
-		// Style ids become CSS class names and are normalised like a shortcode
-		// override; the value is escaped on output either way.
 		$style      = sanitize_key( (string) ( $display['style'] ?? '' ) );
 		$style      = '' !== $style ? $style : 'grid-classic';
 		$aspect     = in_array( $display['aspect'] ?? '', self::ASPECTS, true ) ? $display['aspect'] : 'square';
@@ -204,23 +176,23 @@ final class Feedivo_Renderer {
 
 		$settings = array(
 			'style'      => $style,
-			// One column is valid: the feed then shows a single post at any width.
+
 			'columns'    => min( 6, max( 1, (int) ( $display['columns'] ?? 4 ) ) ),
 			'aspect'     => $aspect,
 			'gap'        => $gap,
 			'limit'      => min( 50, max( 1, (int) ( $display['limit'] ?? 12 ) ) ),
 			'load_more'  => (bool) ( $display['load_more'] ?? true ),
 			'autoplay'   => (bool) ( $display['autoplay'] ?? true ),
-			// Carousels only: leave a slice of the next tile visible.
+
 			'peek'       => (bool) ( $display['peek'] ?? false ),
 			'corners'    => ( $display['corners'] ?? 'rounded' ) === 'square' ? 'square' : 'rounded',
 			'hover'      => (bool) ( $display['hover'] ?? true ),
 			'accent'     => preg_match( '/^#[0-9a-f]{6}$/i', (string) ( $display['accent'] ?? '' ) )
 				? strtolower( (string) $display['accent'] )
 				: '',
-			// Card click: shared lightbox or link to the local post page.
+
 			'click'      => in_array( $display['click'] ?? '', array( 'lightbox', 'link' ), true ) ? $display['click'] : 'lightbox',
-			// Off unless the API asks for it.
+
 			'branding'   => (bool) ( $display['branding'] ?? false ),
 			'components' => array(
 				'caption'   => (bool) ( $components['caption'] ?? true ),
@@ -263,7 +235,7 @@ final class Feedivo_Renderer {
 		$query = new WP_Query(
 			array(
 				'post_type'           => Feedivo_Post_Type::POST_TYPE,
-				// 'private' covers stories: feed tiles without a public post page.
+
 				'post_status'         => array( 'publish', 'private' ),
 				'posts_per_page'      => $limit,
 				'paged'               => max( 1, $page ),
@@ -283,12 +255,6 @@ final class Feedivo_Renderer {
 		return $query;
 	}
 
-	/**
-	 * Keep only valid explicit overrides (shortcode/widget attributes).
-	 *
-	 * @param array $args Raw args.
-	 * @return array
-	 */
 	public function clean_overrides( array $args ) {
 		$overrides = array();
 		if ( isset( $args['style'] ) && '' !== $args['style'] ) {
@@ -321,14 +287,6 @@ final class Feedivo_Renderer {
 		return null;
 	}
 
-	/**
-	 * Whether a card/row opens the shared lightbox instead of linking to the
-	 * local post page. Stories always do — they have no public post page.
-	 *
-	 * @param array $settings Effective settings.
-	 * @param array $data     _feedivo_data meta.
-	 * @return bool
-	 */
 	private function opens_lightbox( array $settings, array $data ) {
 		return 'lightbox' === $settings['click'] || 'story' === (string) ( $data['subtype'] ?? '' );
 	}
@@ -343,13 +301,6 @@ final class Feedivo_Renderer {
 		return false === $pos ? 'classic' : substr( $style, $pos + 1 );
 	}
 
-	/**
-	 * Grid/masonry/carousel tile.
-	 *
-	 * @param WP_Post $post     Synced post.
-	 * @param array   $settings Effective settings.
-	 * @return string
-	 */
 	private function item_card( WP_Post $post, array $settings ) {
 		$c         = $settings['components'];
 		$data      = Feedivo_Post_Type::get_data( $post->ID );
@@ -358,7 +309,7 @@ final class Feedivo_Renderer {
 		$type      = (string) ( $data['type'] ?? '' );
 		$author    = (string) ( $data['author'] ?? '' );
 		$caption   = $this->caption_text( $post );
-		$date      = get_the_date( 'd.m.Y', $post ); // d.m.Y
+		$date      = get_the_date( 'd.m.Y', $post );
 		$thumb     = get_the_post_thumbnail_url( $post, 'medium_large' );
 
 		if ( $lightbox ) {
@@ -408,13 +359,6 @@ final class Feedivo_Renderer {
 		return $html;
 	}
 
-	/**
-	 * List row: media, meta and caption.
-	 *
-	 * @param WP_Post $post     Synced post.
-	 * @param array   $settings Effective settings.
-	 * @return string
-	 */
 	private function item_row( WP_Post $post, array $settings ) {
 		$c         = $settings['components'];
 		$data      = Feedivo_Post_Type::get_data( $post->ID );
@@ -423,7 +367,7 @@ final class Feedivo_Renderer {
 		$type      = (string) ( $data['type'] ?? '' );
 		$author    = (string) ( $data['author'] ?? '' );
 		$caption   = $this->caption_text( $post );
-		$date      = get_the_date( 'd.m.Y', $post ); // d.m.Y
+		$date      = get_the_date( 'd.m.Y', $post );
 		$thumb     = get_the_post_thumbnail_url( $post, 'medium_large' );
 
 		$html = '<article class="post-row">';
@@ -450,7 +394,7 @@ final class Feedivo_Renderer {
 			$html .= '<span class="post-row__date">' . esc_html( $date ) . '</span>';
 		}
 		if ( $c['source'] ) {
-			// No own payload block; the lightbox resolves it via .post-row.
+
 			if ( $lightbox ) {
 				$html .= sprintf(
 					'<button type="button" class="post-row__source" data-feedivo-lightbox>%s %s</button>',
@@ -484,14 +428,6 @@ final class Feedivo_Renderer {
 		return $html;
 	}
 
-	/**
-	 * JSON payload block read by the shared lightbox.
-	 *
-	 * @param WP_Post $post    Synced post.
-	 * @param array   $data    _feedivo_data meta.
-	 * @param string  $caption Plain-text caption (newlines preserved).
-	 * @return string
-	 */
 	private function payload_json( WP_Post $post, array $data, string $caption ) {
 		$video_id = (int) ( $data['video'] ?? 0 );
 
@@ -508,7 +444,7 @@ final class Feedivo_Renderer {
 			'date'      => get_the_date( __( 'd.m.Y, H:i', 'feedivo' ), $post ),
 			'permalink' => (string) ( $data['permalink'] ?? '' ),
 			'gallery'   => $this->gallery_urls( $data ),
-			// Lets the shared lightbox name its main image.
+
 			'alt'       => $this->card_alt( $post, $data ),
 		);
 
@@ -538,12 +474,6 @@ final class Feedivo_Renderer {
 		return count( $urls ) > 1 ? $urls : array();
 	}
 
-	/**
-	 * Scrim excerpt.
-	 *
-	 * @param string $caption Plain-text caption.
-	 * @return string
-	 */
 	private function caption_excerpt( string $caption ) {
 		if ( function_exists( 'mb_strimwidth' ) ) {
 			return mb_strimwidth( $caption, 0, 90, '…' );
@@ -551,13 +481,6 @@ final class Feedivo_Renderer {
 		return strlen( $caption ) > 90 ? substr( $caption, 0, 89 ) . '…' : $caption;
 	}
 
-	/**
-	 * Plain-text caption with line breaks preserved. post_content is stored
-	 * wpautop'd and HTML-encoded, so tags are stripped before decoding.
-	 *
-	 * @param WP_Post $post Synced post.
-	 * @return string
-	 */
 	private function caption_text( WP_Post $post ) {
 		$html = (string) $post->post_content;
 		$html = preg_replace( '/<br\s*\/?>/i', "\n", $html );
@@ -568,17 +491,11 @@ final class Feedivo_Renderer {
 		return trim( html_entity_decode( $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
 	}
 
-	/**
-	 * Media-type corner marker (Bootstrap-Icons glyphs inlined as SVG).
-	 *
-	 * @param string $type image|video|carousel|text.
-	 * @return string
-	 */
 	private function type_icon( string $type ) {
 		$glyphs = array(
-			// bi-play-circle
+
 			'video'    => '<svg class="bi" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0M1 8a7 7 0 1 0 14 0A7 7 0 0 0 1 8"/><path d="M6.271 5.055a.5.5 0 0 1 .52.038l3.5 2.5a.5.5 0 0 1 0 .814l-3.5 2.5A.5.5 0 0 1 6 10.5v-5a.5.5 0 0 1 .271-.445"/></svg>',
-			// bi-images
+
 			'carousel' => '<svg class="bi" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.502 9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3"/><path d="M14.002 13a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2V5A2 2 0 0 1 2 3a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8a2 2 0 0 1-1.998 2M14 2H4a1 1 0 0 0-1 1h9.002a2 2 0 0 1 2 2v7A1 1 0 0 0 15 11V3a1 1 0 0 0-1-1M2.002 4a1 1 0 0 0-1 1v8l2.646-2.354a.5.5 0 0 1 .63-.062l2.66 1.773 3.71-3.71a.5.5 0 0 1 .577-.094l1.777 1.947V5a1 1 0 0 0-1-1z"/></svg>',
 		);
 		return isset( $glyphs[ $type ] )
@@ -586,25 +503,12 @@ final class Feedivo_Renderer {
 			: '';
 	}
 
-	/**
-	 * Hover hint — the icon tells lightbox and link mode apart.
-	 *
-	 * @param bool $lightbox Whether the card opens the lightbox.
-	 * @return string
-	 */
 	private function hover_hint( bool $lightbox ) {
 		return '<span class="post-card__hover"><span class="post-card__hover-pill">'
 			. $this->action_icon( $lightbox ) . ' ' . esc_html__( 'View post', 'feedivo' )
 			. '</span></span>';
 	}
 
-	/**
-	 * Click-action glyph: bi-arrows-fullscreen (lightbox) or
-	 * bi-box-arrow-up-right (link to the post page).
-	 *
-	 * @param bool $lightbox Whether the action opens the lightbox.
-	 * @return string
-	 */
 	private function action_icon( bool $lightbox ) {
 		if ( $lightbox ) {
 			return '<svg class="bi" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.828 10.172a.5.5 0 0 0-.707 0l-4.096 4.096V11.5a.5.5 0 0 0-1 0v3.975a.5.5 0 0 0 .5.5H4.5a.5.5 0 0 0 0-1H1.732l4.096-4.096a.5.5 0 0 0 0-.707m4.344 0a.5.5 0 0 1 .707 0l4.096 4.096V11.5a.5.5 0 1 1 1 0v3.975a.5.5 0 0 1-.5.5H11.5a.5.5 0 0 1 0-1h2.768l-4.096-4.096a.5.5 0 0 1 0-.707m0-4.344a.5.5 0 0 0 .707 0l4.096-4.096V4.5a.5.5 0 1 0 1 0V.525a.5.5 0 0 0-.5-.5H11.5a.5.5 0 0 0 0 1h2.768l-4.096 4.096a.5.5 0 0 0 0 .707m-4.344 0a.5.5 0 0 1-.707 0L1.025 1.732V4.5a.5.5 0 0 1-1 0V.525a.5.5 0 0 1 .5-.5H4.5a.5.5 0 0 1 0 1H1.732l4.096 4.096a.5.5 0 0 1 0 .707"/></svg>';
@@ -613,12 +517,6 @@ final class Feedivo_Renderer {
 		return '<svg class="bi" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.636 3.5a.5.5 0 0 0-.5-.5H1.5A1.5 1.5 0 0 0 0 4.5v10A1.5 1.5 0 0 0 1.5 16h10a1.5 1.5 0 0 0 1.5-1.5V8.364a.5.5 0 0 0-1 0V14.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h6.636a.5.5 0 0 0 .5-.5"/><path fill-rule="evenodd" d="M16 .5a.5.5 0 0 0-.5-.5h-5a.5.5 0 0 0 0 1h3.793L6.146 9.146a.5.5 0 1 0 .708.708L15 1.707V5.5a.5.5 0 0 0 1 0z"/></svg>';
 	}
 
-	/**
-	 * Brand chip with inline SVG glyph, coloured by feed-layouts.css.
-	 *
-	 * @param string $platform instagram|facebook|threads|pinterest|youtube.
-	 * @return string
-	 */
 	private function platform_chip( string $platform ) {
 		$icons = array(
 			'instagram' => '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C5.829 0 5.556.01 4.703.048 3.85.088 3.269.222 2.76.42a3.9 3.9 0 0 0-1.417.923A3.9 3.9 0 0 0 .42 2.76C.222 3.268.087 3.85.048 4.7.01 5.555 0 5.827 0 8.001c0 2.172.01 2.444.048 3.297.04.852.174 1.433.372 1.942.205.526.478.972.923 1.417.444.445.89.719 1.416.923.51.198 1.09.333 1.942.372C5.555 15.99 5.827 16 8 16s2.444-.01 3.298-.048c.851-.04 1.434-.174 1.943-.372a3.9 3.9 0 0 0 1.416-.923c.445-.445.718-.891.923-1.417.197-.509.332-1.09.372-1.942C15.99 10.445 16 10.173 16 8s-.01-2.445-.048-3.299c-.04-.851-.175-1.433-.372-1.941a3.9 3.9 0 0 0-.923-1.417A3.9 3.9 0 0 0 13.24.42c-.51-.198-1.092-.333-1.943-.372C10.443.01 10.172 0 7.998 0zm-.717 1.442h.718c2.136 0 2.389.007 3.232.046.78.035 1.204.166 1.486.275.373.145.64.319.92.599s.453.546.598.92c.11.281.24.705.275 1.485.039.843.047 1.096.047 3.231s-.008 2.389-.047 3.232c-.035.78-.166 1.203-.275 1.485a2.5 2.5 0 0 1-.599.919c-.28.28-.546.453-.92.598-.28.11-.704.24-1.485.276-.843.038-1.096.047-3.232.047s-2.39-.009-3.233-.047c-.78-.036-1.203-.166-1.485-.276a2.5 2.5 0 0 1-.92-.598 2.5 2.5 0 0 1-.6-.92c-.109-.281-.24-.705-.275-1.485-.038-.843-.046-1.096-.046-3.233s.008-2.388.046-3.231c.036-.78.166-1.204.276-1.486.145-.373.319-.64.599-.92s.546-.453.92-.598c.282-.11.705-.24 1.485-.276.738-.034 1.024-.044 2.515-.045zm4.988 1.328a.96.96 0 1 0 0 1.92.96.96 0 0 0 0-1.92m-4.27 1.122a4.109 4.109 0 1 0 0 8.217 4.109 4.109 0 0 0 0-8.217m0 1.441a2.667 2.667 0 1 1 0 5.334 2.667 2.667 0 0 1 0-5.334"/></svg>',
@@ -640,12 +538,6 @@ final class Feedivo_Renderer {
 		);
 	}
 
-	/**
-	 * Brand name of a platform key; empty for unknown keys.
-	 *
-	 * @param string $platform instagram|facebook|threads|pinterest|youtube.
-	 * @return string
-	 */
 	private function platform_label( string $platform ) {
 		$labels = array(
 			'instagram' => 'Instagram',

@@ -1,6 +1,3 @@
-/* Confirmation prompt for the plugin's destructive admin actions. Delegated
-   from a file so it also runs where a Content-Security-Policy forbids inline
-   scripts. */
 (function () {
 	'use strict';
 

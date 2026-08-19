@@ -17,18 +17,15 @@ final class Feedivo_Frontend {
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'maybe_enqueue' ), 20 );
 		add_filter( 'the_content', array( __CLASS__, 'singular_content' ) );
 
-		// Keep optimization plugins away from the stylesheet. The layout does not
-		// depend on it: every styling selector appears in the rendered HTML.
 		add_filter( 'style_loader_tag', array( __CLASS__, 'guard_style_tag' ), 10, 2 );
-		// Minify/combine.
+
 		add_filter( 'rocket_exclude_css', array( __CLASS__, 'exclude_css_paths' ) );
 		add_filter( 'autoptimize_filter_css_exclude', array( __CLASS__, 'exclude_css_autoptimize' ) );
-		// Remove Unused CSS: a separate stage with its own filter per plugin.
+
 		add_filter( 'rocket_rucss_external_exclusions', array( __CLASS__, 'exclude_css_paths' ) );
 		add_filter( 'perfmatters_rucss_excluded_stylesheets', array( __CLASS__, 'exclude_css_paths' ) );
 		add_filter( 'litespeed_optm_css_excludes', array( __CLASS__, 'exclude_css_paths' ) );
 
-		// Elementor preview renders via AJAX and bypasses the late enqueue.
 		add_action( 'elementor/preview/enqueue_styles', array( __CLASS__, 'enqueue_assets' ) );
 		add_action( 'elementor/preview/enqueue_scripts', array( __CLASS__, 'enqueue_assets' ) );
 	}
@@ -37,8 +34,7 @@ final class Feedivo_Frontend {
 		if ( wp_style_is( 'feedivo', 'registered' ) ) {
 			return;
 		}
-		// One stylesheet and one script, both shipped with the plugin. The handle
-		// names are referenced by block.json.
+
 		wp_register_style( 'feedivo', FEEDIVO_PLUGIN_URL . 'assets/css/feed-layouts.css', array(), FEEDIVO_VERSION );
 		wp_register_script( 'feedivo', FEEDIVO_PLUGIN_URL . 'assets/js/feed-frontend.js', array(), FEEDIVO_VERSION, true );
 		wp_localize_script(
@@ -53,7 +49,7 @@ final class Feedivo_Frontend {
 					'viewOn'       => __( 'View on %s', 'feedivo' ),
 					'loading'      => __( 'Loading…', 'feedivo' ),
 					'play'         => __( 'Play video', 'feedivo' ),
-					// Gallery position in the lightbox image's alt text.
+
 					'post'         => __( 'Post', 'feedivo' ),
 					'image'        => __( 'Image', 'feedivo' ),
 					/* translators: joins a position and a total, as in "Image 2 of 5" */
@@ -63,14 +59,6 @@ final class Feedivo_Frontend {
 		);
 	}
 
-	/**
-	 * Marks the styles as off-limits for optimization plugins; each attribute
-	 * is honoured by one of them.
-	 *
-	 * @param string $tag    Complete <link> tag.
-	 * @param string $handle Style handle.
-	 * @return string
-	 */
 	public static function guard_style_tag( $tag, $handle ) {
 		if ( 'feedivo' !== $handle ) {
 			return $tag;
@@ -92,18 +80,11 @@ final class Feedivo_Frontend {
 		return $excluded;
 	}
 
-	/**
-	 * Autoptimize: exclude the stylesheet from aggregation.
-	 *
-	 * @param string $excluded Comma-separated URL substrings.
-	 * @return string
-	 */
 	public static function exclude_css_autoptimize( $excluded ) {
 		$excluded = trim( (string) $excluded );
 		return ( '' === $excluded ? '' : $excluded . ', ' ) . 'plugins/feedivo/assets/css';
 	}
 
-	/** Late enqueue used by the shortcode handler and the Elementor widget. */
 	public static function enqueue_assets() {
 		self::register_assets();
 		wp_enqueue_style( 'feedivo' );
@@ -116,14 +97,6 @@ final class Feedivo_Frontend {
 		}
 	}
 
-	/**
-	 * Single feed post: extra media and a source footer around the caption.
-	 * The featured image stays the theme's job. Filter `feedivo_singular_media`:
-	 * 'extra' (default) | 'all' | 'none'.
-	 *
-	 * @param string $content Post content (the synced caption).
-	 * @return string
-	 */
 	public static function singular_content( $content ) {
 		if ( ! is_singular( Feedivo_Post_Type::POST_TYPE ) || ! in_the_loop() || ! is_main_query() ) {
 			return $content;
@@ -180,7 +153,7 @@ final class Feedivo_Frontend {
 			$footer .= '<span class="feedivo-single-author">@' . esc_html( $author ) . '</span> ';
 		}
 		if ( '' !== $permalink && '' !== $platform ) {
-			// Brand spelling; ucfirst() alone would render "Youtube".
+
 			$platform_label = 'youtube' === $platform ? 'YouTube' : ucfirst( $platform );
 			$footer .= sprintf(
 				'<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>',

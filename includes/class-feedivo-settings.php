@@ -1,7 +1,8 @@
 <?php
 /**
- * Typed access to the plugin's options, all stored with autoload=off.
- * Connections are a map keyed by connection UUID, each with its own token.
+ * Typed access to the plugin's options; the bulky ones are stored with
+ * autoload=off. Connections are a map keyed by connection UUID, each with its
+ * own token.
  *
  * @package Feedivo
  */
@@ -12,9 +13,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 final class Feedivo_Settings {
 
-	const OPT_INTEGRATIONS = 'feedivo_integrations';
-	const OPT_SYNC_STATE   = 'feedivo_sync_state';
-	const OPT_LAST_SYNC    = 'feedivo_last_sync';
+	const OPT_INTEGRATIONS     = 'feedivo_integrations';
+	const OPT_SYNC_STATE       = 'feedivo_sync_state';
+	const OPT_LAST_SYNC        = 'feedivo_last_sync';
+	const OPT_ARCHIVE_DISABLED = 'feedivo_archive_disabled';
 
 	/**
 	 * @return array<string, array{token:string, name:string, status:string, connected_at:int, last_error:string}>
@@ -31,12 +33,6 @@ final class Feedivo_Settings {
 		self::set( self::OPT_INTEGRATIONS, $integrations );
 	}
 
-	/**
-	 * Add or replace one connection.
-	 *
-	 * @param string $uuid Connection UUID.
-	 * @param array  $data { token, name, status, ... }.
-	 */
 	public static function add_integration( string $uuid, array $data ) {
 		if ( '' === $uuid ) {
 			return;
@@ -62,10 +58,6 @@ final class Feedivo_Settings {
 		self::set_integrations( $all );
 	}
 
-	/**
-	 * @param string $uuid Connection UUID.
-	 * @return array Single entry (empty array when unknown).
-	 */
 	public static function integration( string $uuid ) {
 		$all = self::integrations();
 		return isset( $all[ $uuid ] ) && is_array( $all[ $uuid ] ) ? $all[ $uuid ] : array();
@@ -90,13 +82,6 @@ final class Feedivo_Settings {
 		return array() !== self::tokens();
 	}
 
-	/**
-	 * Set a connection's status; no-op when nothing changes.
-	 *
-	 * @param string $uuid    Connection UUID.
-	 * @param string $status  active|paused|error.
-	 * @param string $message Last error message ('' clears it).
-	 */
 	public static function set_status( string $uuid, string $status, string $message = '' ) {
 		$all = self::integrations();
 		if ( ! isset( $all[ $uuid ] ) ) {
@@ -110,12 +95,6 @@ final class Feedivo_Settings {
 		self::set_integrations( $all );
 	}
 
-	/**
-	 * Record a failure without touching the connection status.
-	 *
-	 * @param string $uuid    Connection UUID.
-	 * @param string $message Error message.
-	 */
 	public static function note_error( string $uuid, string $message ) {
 		$all = self::integrations();
 		if ( isset( $all[ $uuid ] ) && ( $all[ $uuid ]['last_error'] ?? '' ) !== $message ) {
@@ -124,7 +103,6 @@ final class Feedivo_Settings {
 		}
 	}
 
-	/** True when at least one bound connection needs a reconnect. */
 	public static function has_errors() {
 		foreach ( self::integrations() as $row ) {
 			if ( 'error' === ( $row['status'] ?? 'active' ) ) {
@@ -134,9 +112,15 @@ final class Feedivo_Settings {
 		return false;
 	}
 
-	/**
-	 * @return array Sync engine state (see Feedivo_Sync for the shape).
-	 */
+	public static function archive_disabled() {
+		return '1' === (string) get_option( self::OPT_ARCHIVE_DISABLED, '' );
+	}
+
+	public static function set_archive_disabled( bool $disabled ) {
+		// Registration reads this autoloaded option on every frontend request.
+		update_option( self::OPT_ARCHIVE_DISABLED, $disabled ? '1' : '0', true );
+	}
+
 	public static function sync_state() {
 		$value = get_option( self::OPT_SYNC_STATE, array() );
 		return is_array( $value ) ? $value : array();
@@ -158,7 +142,6 @@ final class Feedivo_Settings {
 		self::set( self::OPT_LAST_SYNC, $summary );
 	}
 
-	/** Forget all connections and the sync state; content removal is the caller's job. */
 	public static function disconnect() {
 		delete_option( self::OPT_INTEGRATIONS );
 		delete_option( self::OPT_SYNC_STATE );

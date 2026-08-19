@@ -17,7 +17,7 @@ final class Feedivo_Ajax {
 	}
 
 	public static function load_more() {
-		// Cached pages can outlive the nonce — the JS reloads once on this code.
+
 		if ( ! check_ajax_referer( 'feedivo_front', 'nonce', false ) ) {
 			wp_send_json_error( array( 'code' => 'nonce_expired' ), 403 );
 		}

@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       Feedivo
  * Plugin URI:        https://feedivo.de/wordpress
- * Description:       Show your Instagram, Facebook, Threads, Pinterest and YouTube feeds from your Feedivo account. Setup is one connection ID.
- * Version:           1.17.4
+ * Description:       Create fast, privacy-friendly social media feeds for Instagram, Facebook, Threads, Pinterest and YouTube. Gutenberg, Elementor and shortcode ready.
+ * Version:           1.18.0
  * Requires at least: 6.3
  * Requires PHP:      7.4
  * Author:            Feedivo
@@ -20,12 +20,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'FEEDIVO_VERSION', '1.17.4' );
+define( 'FEEDIVO_VERSION', '1.18.0' );
 define( 'FEEDIVO_PLUGIN_FILE', __FILE__ );
 define( 'FEEDIVO_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FEEDIVO_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
-// Overridable in wp-config.php for development: define( 'FEEDIVO_API_URL', 'http://localhost:8000' );
 if ( ! defined( 'FEEDIVO_API_URL' ) ) {
 	define( 'FEEDIVO_API_URL', 'https://feedivo.de' );
 }
@@ -43,12 +42,6 @@ require_once FEEDIVO_PLUGIN_DIR . 'includes/class-feedivo-frontend.php';
 require_once FEEDIVO_PLUGIN_DIR . 'includes/class-feedivo-admin-page.php';
 require_once FEEDIVO_PLUGIN_DIR . 'includes/class-feedivo-plugin.php';
 
-/**
- * Add the plugin's five-minute cron interval.
- *
- * @param array $schedules Registered cron schedules.
- * @return array
- */
 function feedivo_cron_schedules( $schedules ) {
 	$schedules['feedivo_five_minutes'] = array(
 		'interval' => 300,
@@ -61,7 +54,6 @@ add_filter( 'cron_schedules', 'feedivo_cron_schedules' );
 register_activation_hook( __FILE__, 'feedivo_activate' );
 register_deactivation_hook( __FILE__, 'feedivo_deactivate' );
 
-/** Register the post type, flush rewrite rules and schedule the sync cron. */
 function feedivo_activate() {
 	Feedivo_Post_Type::register();
 	flush_rewrite_rules();
@@ -72,7 +64,6 @@ function feedivo_activate() {
 	}
 }
 
-/** Clear cron and the sync lock; content and options stay. */
 function feedivo_deactivate() {
 	wp_clear_scheduled_hook( 'feedivo_sync_event' );
 	wp_clear_scheduled_hook( 'feedivo_sync_tick' );

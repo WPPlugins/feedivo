@@ -18,14 +18,11 @@ final class Feedivo_Post_Type {
 	const REWRITE_OPTION  = 'feedivo_rewrite_version';
 	const REWRITE_VERSION = '2';
 
-	// Display fields share one serialized row; lookup key and pinned flag stay
-	// standalone because SQL joins and orders on them.
 	const META_DATA       = '_feedivo_data';
 	const META_SEEN       = '_feedivo_seen';
 	const META_SOURCE_KEY = '_feedivo_source_key';
 	const META_PINNED     = '_feedivo_pinned';
 
-	/** Player hosts whose URLs may be framed on this site. */
 	const EMBED_HOSTS = array( 'www.youtube-nocookie.com', 'youtube-nocookie.com', 'www.youtube.com', 'youtube.com' );
 
 	public static function init() {
@@ -36,23 +33,24 @@ final class Feedivo_Post_Type {
 		add_action( 'manage_' . self::POST_TYPE . '_posts_custom_column', array( __CLASS__, 'render_admin_column' ), 10, 2 );
 	}
 
-	/** Also called from the activation hook so rewrite rules exist before flushing. */
 	public static function register() {
+		$archives = ! Feedivo_Settings::archive_disabled();
+
 		register_post_type(
 			self::POST_TYPE,
 			array(
 				'labels'       => array(
-					'name'          => __( 'Feed Posts', 'feedivo' ),
-					'singular_name' => __( 'Feed Post', 'feedivo' ),
+					'name'          => __( 'Social Posts', 'feedivo' ),
+					'singular_name' => __( 'Social Post', 'feedivo' ),
 					'menu_name'     => __( 'Feedivo', 'feedivo' ),
-					'all_items'     => __( 'Feed Posts', 'feedivo' ),
-					'search_items'  => __( 'Search feed posts', 'feedivo' ),
-					'not_found'     => __( 'No feed posts found. They appear automatically after the first sync.', 'feedivo' ),
+					'all_items'     => __( 'Social Posts', 'feedivo' ),
+					'search_items'  => __( 'Search social posts', 'feedivo' ),
+					'not_found'     => __( 'No social posts yet. They appear automatically after the first update.', 'feedivo' ),
 				),
-				'description'  => __( 'Social media posts synced from Feedivo.', 'feedivo' ),
+				'description'  => __( 'Social media posts imported by Feedivo.', 'feedivo' ),
 				'public'       => true,
-				// Archive enabled so theme builders can target its templates.
-				'has_archive'  => true,
+
+				'has_archive'  => $archives,
 				'show_in_rest' => false,
 				'menu_icon'    => 'dashicons-format-gallery',
 				'supports'     => array( 'title', 'editor', 'thumbnail' ),
@@ -71,22 +69,24 @@ final class Feedivo_Post_Type {
 			self::TAXONOMY,
 			self::POST_TYPE,
 			array(
-				'labels'            => array(
-					'name'          => __( 'Feed Categories', 'feedivo' ),
-					'singular_name' => __( 'Feed Category', 'feedivo' ),
-					'menu_name'     => __( 'Feed Categories', 'feedivo' ),
+				'labels'             => array(
+					'name'          => __( 'Feedivo Feeds', 'feedivo' ),
+					'singular_name' => __( 'Feedivo Feed', 'feedivo' ),
+					'menu_name'     => __( 'Feedivo Feeds', 'feedivo' ),
 				),
-				'description'       => __( 'One category per Feedivo feed — assigned automatically by the sync.', 'feedivo' ),
-				'public'            => true,
-				'hierarchical'      => false,
-				'show_admin_column' => true,
-				'show_in_rest'      => false,
-				'meta_box_cb'       => false,
-				'rewrite'           => array(
+				'description'        => __( 'Your social media feeds from Feedivo.', 'feedivo' ),
+				'public'             => true,
+				// Disabling query and rewrite makes archive requests return a clean 404.
+				'publicly_queryable' => $archives,
+				'hierarchical'       => false,
+				'show_admin_column'  => true,
+				'show_in_rest'       => false,
+				'meta_box_cb'        => false,
+				'rewrite'            => $archives ? array(
 					'slug'       => apply_filters( 'feedivo_feed_rewrite_slug', 'feed-kategorien' ),
 					'with_front' => false,
-				),
-				'capabilities'      => array(
+				) : false,
+				'capabilities'       => array(
 					'manage_terms' => 'do_not_allow',
 					'edit_terms'   => 'do_not_allow',
 					'delete_terms' => 'do_not_allow',
@@ -96,9 +96,8 @@ final class Feedivo_Post_Type {
 		);
 	}
 
-	/** Flush once after a plugin update changes the default permalink base. */
 	public static function maybe_flush_rewrite_rules() {
-		if ( self::REWRITE_VERSION === get_option( self::REWRITE_OPTION ) ) {
+		if ( self::rewrite_signature() === get_option( self::REWRITE_OPTION ) ) {
 			return;
 		}
 
@@ -106,9 +105,12 @@ final class Feedivo_Post_Type {
 		self::mark_rewrite_rules_current();
 	}
 
-	/** Record that the current rewrite rules have been generated. */
 	public static function mark_rewrite_rules_current() {
-		update_option( self::REWRITE_OPTION, self::REWRITE_VERSION, false );
+		update_option( self::REWRITE_OPTION, self::rewrite_signature(), false );
+	}
+
+	private static function rewrite_signature() {
+		return self::REWRITE_VERSION . ( Feedivo_Settings::archive_disabled() ? ':noarchive' : ':archive' );
 	}
 
 	/**
@@ -130,10 +132,6 @@ final class Feedivo_Post_Type {
 		return $caps;
 	}
 
-	/**
-	 * @param array $columns Admin list columns.
-	 * @return array
-	 */
 	public static function admin_columns( $columns ) {
 		unset( $columns['date'] );
 		$columns['feedivo_platform'] = __( 'Platform', 'feedivo' );
@@ -142,10 +140,6 @@ final class Feedivo_Post_Type {
 		return $columns;
 	}
 
-	/**
-	 * @param string $column  Column key.
-	 * @param int    $post_id Post ID.
-	 */
 	public static function render_admin_column( $column, $post_id ) {
 		$data = self::get_data( (int) $post_id );
 		if ( 'feedivo_platform' === $column ) {
@@ -165,40 +159,19 @@ final class Feedivo_Post_Type {
 		}
 	}
 
-	/**
-	 * Display data of a synced post: platform, type, subtype, permalink,
-	 * author, hashtags, gallery (attachment ids), embed, video, hash.
-	 *
-	 * @param int $post_id Post ID.
-	 * @return array
-	 */
 	public static function get_data( int $post_id ) {
 		$data = get_post_meta( $post_id, self::META_DATA, true );
 		return is_array( $data ) ? $data : array();
 	}
 
-	/**
-	 * Merge fields into the post's `_feedivo_data` (read-modify-write, one row).
-	 *
-	 * @param int   $post_id Post ID.
-	 * @param array $partial Fields to set.
-	 */
 	public static function merge_data( int $post_id, array $partial ) {
 		update_post_meta( $post_id, self::META_DATA, array_merge( self::get_data( $post_id ), $partial ) );
 	}
 
-	/**
-	 * An external player URL that may be framed, empty for every other host.
-	 * Checked on read and on write.
-	 *
-	 * @param string $url Candidate player URL.
-	 * @return string
-	 */
 	public static function safe_embed_url( string $url ) {
 		$url = esc_url_raw( $url );
 
-		// A backslash or whitespace ends the authority in a browser but not in
-		// wp_parse_url(); both drop out before the host is compared.
+		// Reject delimiters that browsers and wp_parse_url() may interpret differently.
 		if ( '' === $url || preg_match( '~[\\\\\s]~', $url ) ) {
 			return '';
 		}

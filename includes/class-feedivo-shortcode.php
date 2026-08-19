@@ -16,10 +16,6 @@ final class Feedivo_Shortcode {
 		add_shortcode( 'feedivo', array( __CLASS__, 'render' ) );
 	}
 
-	/**
-	 * @param array|string $atts Shortcode attributes.
-	 * @return string
-	 */
 	public static function render( $atts ) {
 		$atts = shortcode_atts(
 			array(
@@ -39,7 +35,7 @@ final class Feedivo_Shortcode {
 			if ( current_user_can( 'manage_options' ) ) {
 				return sprintf(
 					'<div class="feedivo-feed-missing">%s</div>',
-					esc_html__( 'Feedivo: this feed is unknown on this site. Check the feed ID and whether the sync has run (only admins see this message).', 'feedivo' )
+					esc_html__( 'This Feedivo feed is not available. Update your content or choose another feed. This message is only visible to administrators.', 'feedivo' )
 				);
 			}
 			return '<!-- feedivo: unknown feed -->';

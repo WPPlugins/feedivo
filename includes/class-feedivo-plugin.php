@@ -14,9 +14,6 @@ final class Feedivo_Plugin {
 	/** @var Feedivo_Plugin|null */
 	private static $instance = null;
 
-	/**
-	 * @return Feedivo_Plugin
-	 */
 	public static function instance() {
 		if ( null === self::$instance ) {
 			self::$instance = new self();
@@ -39,13 +36,9 @@ final class Feedivo_Plugin {
 			Feedivo_Admin_Page::init();
 		}
 
-		// Fires only when Elementor is active.
 		add_action( 'elementor/widgets/register', array( $this, 'register_elementor_widget' ) );
 	}
 
-	/**
-	 * @param \Elementor\Widgets_Manager $widgets_manager Elementor widgets manager.
-	 */
 	public function register_elementor_widget( $widgets_manager ) {
 		require_once FEEDIVO_PLUGIN_DIR . 'includes/class-feedivo-elementor-widget.php';
 		$widgets_manager->register( new Feedivo_Elementor_Widget() );

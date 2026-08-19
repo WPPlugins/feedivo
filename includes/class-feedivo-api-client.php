@@ -14,12 +14,6 @@ final class Feedivo_Api_Client {
 
 	const TIMEOUT = 15;
 
-	/**
-	 * Bind one connection to this site and receive its token.
-	 *
-	 * @param string $integration_id Connection ID (uuid) of the WordPress connection.
-	 * @return array|WP_Error Envelope; data.results = [{token, integration, feeds}].
-	 */
 	public function handshake( string $integration_id ) {
 		$body = array(
 			'integration_id' => $integration_id,
@@ -42,12 +36,6 @@ final class Feedivo_Api_Client {
 		return $this->parse( $response );
 	}
 
-	/**
-	 * Release this connection's binding (best-effort).
-	 *
-	 * @param string $token Bearer token of the connection to release.
-	 * @return array|WP_Error
-	 */
 	public function disconnect( string $token ) {
 		if ( '' === $token ) {
 			return new WP_Error( 'feedivo_not_connected', __( 'Not connected to Feedivo yet.', 'feedivo' ) );
@@ -78,21 +66,10 @@ final class Feedivo_Api_Client {
 		);
 	}
 
-	/**
-	 * @param string $token   Bearer token of the connection to query.
-	 * @param int    $timeout Request timeout in seconds.
-	 * @return array|WP_Error Envelope; data = feeds covered by this connection.
-	 */
 	public function get_feeds( string $token, int $timeout = self::TIMEOUT ) {
 		return $this->get( $token, '/api/v1/feeds', $timeout );
 	}
 
-	/**
-	 * Classify an API error for connection-status handling.
-	 *
-	 * @param WP_Error $error Error returned by a client method.
-	 * @return string 'auth' (needs a new handshake), 'paused' or 'transient'.
-	 */
 	public static function error_kind( WP_Error $error ) {
 		$data = (array) $error->get_error_data();
 		if ( 401 === (int) ( $data['status'] ?? 0 ) ) {
@@ -104,14 +81,6 @@ final class Feedivo_Api_Client {
 		return 'transient';
 	}
 
-	/**
-	 * @param string      $token     Bearer token of the connection covering the feed.
-	 * @param string      $feed_uuid Feed UUID.
-	 * @param string|null $cursor    Opaque pagination cursor.
-	 * @param string|null $since     Only posts published after this time.
-	 * @param int         $limit     Page size.
-	 * @return array|WP_Error Envelope; data = posts, meta.pagination.next_cursor.
-	 */
 	public function get_posts( string $token, string $feed_uuid, $cursor = null, $since = null, int $limit = 50 ) {
 		$args = array( 'limit' => $limit );
 		if ( null !== $cursor && '' !== $cursor ) {
@@ -124,12 +93,6 @@ final class Feedivo_Api_Client {
 		return $this->get( $token, '/api/v1/feeds/' . rawurlencode( $feed_uuid ) . '/posts?' . http_build_query( $args ) );
 	}
 
-	/**
-	 * @param string $token   Bearer token.
-	 * @param string $path    Path incl. query string.
-	 * @param int    $timeout Request timeout in seconds.
-	 * @return array|WP_Error
-	 */
 	private function get( string $token, string $path, int $timeout = self::TIMEOUT ) {
 		if ( '' === $token ) {
 			return new WP_Error( 'feedivo_not_connected', __( 'Not connected to Feedivo yet.', 'feedivo' ) );
@@ -146,11 +109,6 @@ final class Feedivo_Api_Client {
 		return $this->parse( $response );
 	}
 
-	/**
-	 * @param array|WP_Error $response wp_remote_* result.
-	 * @return array|WP_Error Decoded envelope; a WP_Error carries the HTTP
-	 *                        status and the API error code in its data.
-	 */
 	private function parse( $response ) {
 		if ( is_wp_error( $response ) ) {
 			return $response;

@@ -9,24 +9,15 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
 }
 
-/**
- * Remove everything the plugin created. Wrapped in a function so nothing
- * leaks into the global scope of the including request.
- */
 function feedivo_uninstall_cleanup() {
-	// Uninstall runs in a single request and a large site holds thousands of
-	// posts plus their files; a timeout here would strand orphaned content that
-	// nothing else cleans up. Ignored where the host forbids it.
+	// Large sites may need more than the default execution time.
 	if ( function_exists( 'set_time_limit' ) ) {
 		// phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- see above.
 		set_time_limit( 0 );
 	}
-
-	// The plugin is not loaded during uninstall — register minimal type stubs.
 	register_post_type( 'feedivo_post', array( 'public' => false ) );
 	register_taxonomy( 'feedivo_feed', 'feedivo_post', array( 'public' => false ) );
 
-	// Posts and their attachments, batched.
 	while ( true ) {
 		$post_ids = get_posts(
 			array(
@@ -76,6 +67,7 @@ function feedivo_uninstall_cleanup() {
 		'feedivo_last_sync',
 		'feedivo_sync_lock',
 		'feedivo_rewrite_version',
+		'feedivo_archive_disabled',
 	) as $option ) {
 		delete_option( $option );
 	}

@@ -5,7 +5,7 @@
 	"title": "Feedivo Feed",
 	"category": "widgets",
 	"icon": "format-gallery",
-	"description": "Show a feed from your Feedivo account. Appearance is configured per feed in Feedivo.",
+	"description": "Add a fast, customizable social media feed from your Feedivo account.",
 	"keywords": [ "instagram", "facebook", "threads", "pinterest", "youtube", "social" ],
 	"textdomain": "feedivo",
 	"attributes": {

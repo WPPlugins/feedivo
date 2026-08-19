@@ -1,18 +1,3 @@
-/**
- * Feedivo Feed-Frontend — das EINE Laufzeit-Skript eines Feeds, ohne
- * Abhängigkeiten. Geladen von der App, vom Web-Widget und vom WordPress-Plugin.
- *
- * Es baut kein Markup auf: Karussell-Hülle, Pfeile und das Lightbox-Gerüst
- * kommen fertig vom Server, hier werden sie nur verdrahtet und befüllt. Ein
- * Werkzeug, das „nicht benutztes CSS" entfernt, entscheidet am gerenderten
- * HTML — erst zur Laufzeit erzeugte Elemente verlören ihre Regeln.
- *
- * Aufgaben: Lightbox, Karussell, Masonry-Versatz, „Mehr laden" (WordPress) und
- * ein Sicherheitsnetz, falls doch einmal ein Optimierer das Blatt beschneidet.
- *
- * Beschriftungen: deutsche Vorgaben, überschreibbar über
- * window.feedivoFront.i18n.
- */
 (function () {
 	'use strict';
 
@@ -30,13 +15,10 @@
 	var scrollLock = '';
 	var wired = false;
 
-	// Karussell: Ruhezeit zwischen zwei Schritten, Pause nach einem Eingriff,
-	// Toleranz an den Ausrichtpunkten.
 	var CAROUSEL_INTERVAL = 4500;
 	var CAROUSEL_HOLD = 7000;
 	var SNAP_EDGE = 2;
 
-	// Marken-Glyphen als Inline-SVG.
 	var PLATFORM_ICONS = {
 		instagram: '<svg class="bi" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C5.829 0 5.556.01 4.703.048 3.85.088 3.269.222 2.76.42a3.9 3.9 0 0 0-1.417.923A3.9 3.9 0 0 0 .42 2.76C.222 3.268.087 3.85.048 4.7.01 5.555 0 5.827 0 8.001c0 2.172.01 2.444.048 3.297.04.852.174 1.433.372 1.942.205.526.478.972.923 1.417.444.445.89.719 1.416.923.51.198 1.09.333 1.942.372C5.555 15.99 5.827 16 8 16s2.444-.01 3.298-.048c.851-.04 1.434-.174 1.943-.372a3.9 3.9 0 0 0 1.416-.923c.445-.445.718-.891.923-1.417.197-.509.332-1.09.372-1.942C15.99 10.445 16 10.173 16 8s-.01-2.445-.048-3.299c-.04-.851-.175-1.433-.372-1.941a3.9 3.9 0 0 0-.923-1.417A3.9 3.9 0 0 0 13.24.42c-.51-.198-1.092-.333-1.943-.372C10.443.01 10.172 0 7.998 0zm-.717 1.442h.718c2.136 0 2.389.007 3.232.046.78.035 1.204.166 1.486.275.373.145.64.319.92.599s.453.546.598.92c.11.281.24.705.275 1.485.039.843.047 1.096.047 3.231s-.008 2.389-.047 3.232c-.035.78-.166 1.203-.275 1.485a2.5 2.5 0 0 1-.599.919c-.28.28-.546.453-.92.598-.28.11-.704.24-1.485.276-.843.038-1.096.047-3.232.047s-2.39-.009-3.233-.047c-.78-.036-1.203-.166-1.485-.276a2.5 2.5 0 0 1-.92-.598 2.5 2.5 0 0 1-.6-.92c-.109-.281-.24-.705-.275-1.485-.038-.843-.046-1.096-.046-3.233s.008-2.388.046-3.231c.036-.78.166-1.204.276-1.486.145-.373.319-.64.599-.92s.546-.453.92-.598c.282-.11.705-.24 1.485-.276.738-.034 1.024-.044 2.515-.045zm4.988 1.328a.96.96 0 1 0 0 1.92.96.96 0 0 0 0-1.92m-4.27 1.122a4.109 4.109 0 1 0 0 8.217 4.109 4.109 0 0 0 0-8.217m0 1.441a2.667 2.667 0 1 1 0 5.334 2.667 2.667 0 0 1 0-5.334"/></svg>',
 		facebook: '<svg class="bi" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M16 8.049c0-4.446-3.582-8.05-8-8.05C3.58 0-.002 3.603-.002 8.05c0 4.017 2.926 7.347 6.75 7.951v-5.625h-2.03V8.05H6.75V6.275c0-2.017 1.195-3.131 3.022-3.131.876 0 1.791.157 1.791.157v1.98h-1.009c-.993 0-1.303.621-1.303 1.258v1.51h2.218l-.354 2.326H9.25V16c3.824-.604 6.75-3.934 6.75-7.951"/></svg>',
@@ -47,12 +29,11 @@
 
 	function platformLabel(platform) {
 		if (platform === 'youtube') {
-			return 'YouTube'; // Markenschreibweise
+			return 'YouTube';
 		}
 		return platform ? platform.charAt(0).toUpperCase() + platform.slice(1) : '';
 	}
 
-	// Liest den JSON-Block einer Karte; in Listenzeilen über .post-row.
 	function cardPayload(card) {
 		var el = card.querySelector('script.feedivo-post');
 		if (!el && card.closest) {
@@ -66,10 +47,6 @@
 		}
 	}
 
-	/* ---- Lightbox ---------------------------------------------------- */
-
-	// Das Gerüst steht im Markup (partials/feed_lightbox bzw. die
-	// Schwester-Methode des Plugins). Fehlt es, bleibt die Lightbox aus.
 	function getLightbox() {
 		var box = document.querySelector('.feedivo-lightbox');
 		if (!box || wired) {
@@ -119,7 +96,7 @@
 		var img = box.querySelector('.feedivo-lightbox-media > img');
 		var count = box.querySelector('.feedivo-lightbox-count');
 		img.src = gallery.urls[gallery.index] || '';
-		// Alt-Text des Bildes, bei Karussells mit Position.
+
 		var alt = gallery.alt || i18n('post', 'Beitrag');
 		img.alt = gallery.urls.length > 1
 			? alt + ' — ' + i18n('image', 'Bild') + ' ' + (gallery.index + 1)
@@ -128,15 +105,9 @@
 		count.textContent = (gallery.index + 1) + ' / ' + gallery.urls.length;
 	}
 
-	// Akzentfarbe und abgeschaltete Bestandteile gehören dem Feed, nicht dem
-	// einzelnen Beitrag. Das eine Gerüst steht außerhalb von .feed-embed und
-	// erbt von dort nichts — beides wird beim Öffnen von der geklickten Karte
-	// übernommen, damit mehrere Feeds derselben Seite ihre eigene Einstellung
-	// behalten. Ohne das Attribut gilt „alles sichtbar“.
 	function feedOf(card) {
 		var embed = card && card.closest ? card.closest('.feed-embed') : null;
-		// Die Token vom Layout lesen, nicht vom Rahmen: den Ecken-Schalter setzt
-		// .feed-corners--square nur dort, .feed-embed führt weiter den Default.
+
 		var layout = card && card.closest ? card.closest('.feed-layout') : null;
 		var von = layout || embed;
 		var off = embed ? embed.getAttribute('data-feed-hide') : '';
@@ -150,7 +121,6 @@
 		};
 	}
 
-	// Ein Token aufs Gerüst spiegeln; ohne Wert gilt wieder der CSS-Fallback.
 	function spiegle(box, name, wert) {
 		if (wert) {
 			box.style.setProperty(name, wert);
@@ -182,7 +152,6 @@
 		var isVideo = d.type === 'video';
 		var label = platformLabel(platform);
 
-		// Karussell-Beiträge führen alle Bild-URLs, alle anderen genau eine.
 		gallery.urls = Array.isArray(d.gallery) ? d.gallery.slice() : [];
 		gallery.index = 0;
 		gallery.alt = d.alt || '';
@@ -205,8 +174,6 @@
 			badge.hidden = true;
 		}
 
-		// Ein leeres Element trägt seinen Außenabstand weiter und reißt eine
-		// Lücke, wo nichts steht — deshalb zusätzlich hidden.
 		var authorText = feed.shows('author') && d.author ? '@' + d.author : '';
 		var captionText = feed.shows('caption') ? (d.caption || '') : '';
 		var dateText = feed.shows('date') ? (d.date || '') : '';
@@ -217,8 +184,6 @@
 		date.textContent = dateText;
 		date.hidden = dateText === '';
 
-		// Player-URL wird als iframe eingesetzt, eigene Videodateien laufen
-		// inline, sonst bleibt es beim Vorschaubild mit Link auf das Original.
 		var video = box.querySelector('.feedivo-lightbox-video');
 		var embedBox = box.querySelector('.feedivo-lightbox-embed');
 		var img = box.querySelector('.feedivo-lightbox-media > img');
@@ -251,7 +216,7 @@
 			video.src = videoUrl;
 			video.poster = d.thumbnail || d.media || '';
 			video.hidden = false;
-			// Wiedergabe startet mit dem Öffnen; blockt der Browser, bleiben die Controls.
+
 			var playing = video.play();
 			if (playing && playing.catch) { playing.catch(function () {}); }
 		} else {
@@ -276,16 +241,12 @@
 			link.hidden = true;
 		}
 
-		// Ohne einen einzigen sichtbaren Bestandteil bliebe die Detail-Spalte als
-		// leere Fläche stehen — ab Tablet ist das ein Drittel der Karte.
 		if (details) {
 			details.hidden = badge.hidden && author.hidden && caption.hidden && date.hidden && link.hidden;
 		}
 
 		lastFocus = document.activeElement;
-		// Scroll-Sperre inline statt über eine Klasse: eine Regel an
-		// `body.feedivo-lightbox-open` stünde beim CSS-Zuschnitt nicht im HTML.
-		// Die Klasse bleibt als Signal für die Karussell-Pause.
+
 		scrollLock = document.body.style.overflow;
 		document.body.style.setProperty('overflow', 'hidden', 'important');
 		document.body.classList.add('feedivo-lightbox-open');
@@ -300,7 +261,7 @@
 			box.hidden = true;
 			var v = box.querySelector('.feedivo-lightbox-video');
 			if (v) { v.pause(); v.removeAttribute('src'); v.load(); }
-			// Entfernen des iframes hält den Player an.
+
 			var e = box.querySelector('.feedivo-lightbox-embed');
 			if (e) { e.hidden = true; e.innerHTML = ''; }
 		}
@@ -310,16 +271,11 @@
 		lastFocus = null;
 	}
 
-	/* ---- Masonry ----------------------------------------------------- */
-
-	// Jede Kachel spannt so viele 1px-Zeilen, wie sie hoch ist.
 	function initMasonry(root) {
 		var scope = root || document;
 		var grids = scope.querySelectorAll('.feed-layout--masonry');
 		Array.prototype.forEach.call(grids, function (grid) {
-			// Der Zeilenabstand steckt im Span, deshalb row-gap 0. Inline
-			// gesetzt und mit Vorrang, weil die Kurzform `gap` im Blatt
-			// !important trägt.
+
 			grid.style.setProperty('grid-auto-rows', '1px', 'important');
 			grid.style.setProperty('row-gap', '0', 'important');
 
@@ -331,7 +287,6 @@
 				});
 			}
 
-			// Neu rechnen, sobald Bilder geladen sind oder die Breite wechselt.
 			var pending = null;
 			function schedule() {
 				if (pending) { return; }
@@ -348,8 +303,6 @@
 				}
 			}
 
-			// Bei jedem Aufruf auch die seit dem letzten Lauf hinzugekommenen
-			// Kacheln beobachten; ihr Bild fehlt beim Anhängen noch.
 			var ro = grid._feedivoMasonryRO;
 			if (ro) {
 				Array.prototype.forEach.call(grid.querySelectorAll('.post-card'), function (card) {
@@ -367,9 +320,6 @@
 		});
 	}
 
-	/* ---- Karussell ---------------------------------------------------- */
-
-	// Hülle und Pfeile stehen im Markup; hier werden sie nur verdrahtet.
 	function initCarousels(root) {
 		var scope = root || document;
 		var wraps = scope.querySelectorAll('.feed-carousel');
@@ -388,9 +338,6 @@
 			var lastFrom = -1;
 			var positions = null, counted = -1, measured = -1;
 
-			// Ausrichtpunkte des Tracks als absolute scrollLeft-Werte; ein
-			// Schritt fährt immer einen davon an. Zwischengespeichert, solange
-			// Kachelzahl und Trackbreite gleich bleiben.
 			function snapPositions() {
 				var cards = track.querySelectorAll('.post-card');
 				if (positions && cards.length === counted && track.scrollWidth === measured) {
@@ -441,8 +388,6 @@
 				next.disabled = !on || snapTarget(1) === null;
 			}
 
-			// Auf einen Frame zusammengefasst: `scroll` feuert während einer
-			// weichen Bewegung fortlaufend, und die Pfeilprüfung liest Layout.
 			var queued = false;
 			function queueArrows() {
 				if (queued) { return; }
@@ -460,14 +405,12 @@
 			} else {
 				window.addEventListener('resize', remeasure);
 			}
-			// Bilder ohne reservierte Maße ändern die Trackbreite beim Laden.
+
 			Array.prototype.forEach.call(track.querySelectorAll('img'), function (img) {
 				if (!img.complete) { img.addEventListener('load', remeasure); }
 			});
 			updateArrows();
 
-			// Automatik als Kette aus Zeitgebern; beim Fortsetzen beginnt die
-			// Ruhezeit neu.
 			var timer = null;
 			var hovering = false;
 			var holdUntil = 0;
@@ -486,7 +429,6 @@
 					|| !overflowing();
 			}
 
-			// Nur Tastaturfokus hält die Automatik an, kein Mausklick.
 			function keyboardFocusInside() {
 				try {
 					return !!wrap.querySelector(':focus-visible');
@@ -495,8 +437,6 @@
 				}
 			}
 
-			// Am Ende kehrt die Richtung um, statt zurückzulaufen; ebenso, wenn
-			// der vorige Schritt nichts bewegt hat.
 			function advance() {
 				var from = track.scrollLeft;
 				if (Math.abs(from - lastFrom) <= SNAP_EDGE) { direction = -direction; }
@@ -509,7 +449,7 @@
 
 			function run() {
 				timer = null;
-				// Karussell aus dem DOM entfernt: Kette beenden, Beobachter lösen.
+
 				if (!document.body.contains(track)) {
 					if (ro) { ro.disconnect(); }
 					if (io) { io.disconnect(); }
@@ -525,15 +465,13 @@
 			prev.addEventListener('click', function () { step(-1); hold(); });
 			next.addEventListener('click', function () { step(1); hold(); });
 
-			// Zeigerereignisse statt mouseenter, damit eine Berührung die
-			// Automatik nicht dauerhaft anhält.
 			wrap.addEventListener('pointerenter', function (event) {
 				if (event.pointerType === 'mouse') { hovering = true; stop(); }
 			});
 			wrap.addEventListener('pointerleave', function (event) {
 				if (event.pointerType === 'mouse') { hovering = false; resume(); }
 			});
-			// Wischen, Ziehen und waagerechtes Rollen halten an, senkrechtes nicht.
+
 			track.addEventListener('pointerdown', hold);
 			track.addEventListener('touchstart', hold, { passive: true });
 			track.addEventListener('keydown', hold);
@@ -553,10 +491,6 @@
 		});
 	}
 
-	/* ---- „Mehr laden" (WordPress) -------------------------------------- */
-
-	// Nur im Plugin erreichbar: das Markup dort trägt die Term-ID. Das Widget
-	// bringt seinen eigenen Abrufweg mit, die App blättert serverseitig.
 	function loadMoreWordPress(button, wrap) {
 		var settings = window.feedivoFront || {};
 		if (!settings.ajaxUrl) {
@@ -580,7 +514,7 @@
 			.then(function (response) { return response.json(); })
 			.then(function (result) {
 				if (!result || !result.success) {
-					// Eine gecachte Seite kann den Nonce überleben — einmal neu laden.
+
 					if (result && result.data && result.data.code === 'nonce_expired' && !sessionStorage.getItem('feedivoReloaded')) {
 						sessionStorage.setItem('feedivoReloaded', '1');
 						window.location.reload();
@@ -595,14 +529,13 @@
 				wrap.querySelector('.feedivo-items').insertAdjacentHTML('beforeend', result.data.html || '');
 				wrap.setAttribute('data-feedivo-page', String(page));
 
-				// Nachgeladene Kacheln brauchen ihren Masonry-Span.
 				initMasonry(wrap);
 
 				if (result.data.has_more) {
 					button.disabled = false;
 					button.textContent = label;
 				} else {
-					// Die ganze Hülle entfernen, sonst bleibt ihr Abstand stehen.
+
 					var wrapEl = button.closest('.feed-loadmore-wrap') || button;
 					wrapEl.parentNode.removeChild(wrapEl);
 				}
@@ -613,15 +546,11 @@
 			});
 	}
 
-	/* ---- Verdrahtung ---------------------------------------------------- */
-
 	document.addEventListener('click', function (event) {
 		if (!event.target.closest) {
 			return;
 		}
 
-		// Vorschaltbild eines eingebetteten Players: der Klick tauscht den Link
-		// gegen den iframe. Ohne JS öffnet der Link das Original.
 		var facade = event.target.closest('[data-feedivo-embed]');
 		if (facade) {
 			event.preventDefault();
@@ -670,8 +599,6 @@
 	window.FeedivoFrontend = {
 		initCarousels: initCarousels,
 		initMasonry: initMasonry,
-		init: initAll,
-		openLightbox: openLightbox,
-		cardPayload: cardPayload
+		init: initAll
 	};
 })();

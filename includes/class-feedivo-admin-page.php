@@ -23,6 +23,7 @@ final class Feedivo_Admin_Page {
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_assets' ) );
 		add_action( 'admin_post_feedivo_connect', array( __CLASS__, 'handle_connect' ) );
 		add_action( 'admin_post_feedivo_sync_now', array( __CLASS__, 'handle_sync_now' ) );
+		add_action( 'admin_post_feedivo_save_archive', array( __CLASS__, 'handle_save_archive' ) );
 		add_action( 'admin_post_feedivo_disconnect_integration', array( __CLASS__, 'handle_disconnect_integration' ) );
 		add_action( 'admin_post_feedivo_disconnect', array( __CLASS__, 'handle_disconnect' ) );
 		add_action( 'admin_post_feedivo_delete_data', array( __CLASS__, 'handle_delete_data' ) );
@@ -34,7 +35,6 @@ final class Feedivo_Admin_Page {
 		add_filter( 'plugin_row_meta', array( __CLASS__, 'row_meta' ), 10, 2 );
 	}
 
-	/** Settings page URL — the submenu sits under the Feed Posts post type. */
 	public static function settings_url() {
 		return admin_url( 'edit.php?post_type=' . Feedivo_Post_Type::POST_TYPE . '&page=' . self::PAGE_SLUG );
 	}
@@ -96,11 +96,6 @@ final class Feedivo_Admin_Page {
 		);
 	}
 
-	/**
-	 * The confirmation prompts of the destructive forms on this screen.
-	 *
-	 * @param string $hook Current admin page hook suffix.
-	 */
 	public static function enqueue_assets( $hook ) {
 		if ( '' === self::$hook || $hook !== self::$hook ) {
 			return;
@@ -115,9 +110,8 @@ final class Feedivo_Admin_Page {
 		);
 	}
 
-	/** Bind the connection whose ID was entered (connect and add-more share this). */
 	public static function handle_connect() {
-		// Nonce + capability are verified in authorize().
+
 		self::authorize( 'feedivo_connect' );
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified in authorize() above.
@@ -154,7 +148,6 @@ final class Feedivo_Admin_Page {
 			);
 		}
 
-		// First fetch runs in this request so content is visible right away.
 		$ran = Feedivo_Sync::run_now();
 		self::back( $ran ? 'connected' : 'connected_scheduled' );
 	}
@@ -169,8 +162,6 @@ final class Feedivo_Admin_Page {
 			self::back( 'sync_running' );
 		}
 
-		// The slice runs in this request so the result is visible right away;
-		// run_now() falls back to scheduling when the lock is held.
 		if ( ! Feedivo_Sync::run_now() ) {
 			self::back( 'sync_scheduled' );
 		}
@@ -179,9 +170,20 @@ final class Feedivo_Admin_Page {
 		self::back( $done ? 'synced' : 'sync_partial' );
 	}
 
-	/** Disconnect a single connection (its exclusive content is removed). */
+	public static function handle_save_archive() {
+
+		self::authorize( 'feedivo_save_archive' );
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified in authorize() above.
+		$disabled = ! empty( $_POST['feedivo_archive_disabled'] );
+		Feedivo_Settings::set_archive_disabled( $disabled );
+
+		// Flush after registration uses the new value on the next request.
+		self::back( $disabled ? 'archive_disabled' : 'archive_enabled' );
+	}
+
 	public static function handle_disconnect_integration() {
-		// Nonce + capability are verified in authorize().
+
 		self::authorize( 'feedivo_disconnect_integration' );
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified in authorize() above.
@@ -193,11 +195,9 @@ final class Feedivo_Admin_Page {
 		self::back( 'integration_disconnected' );
 	}
 
-	/** Disconnect all connections and remove all synced content. */
 	public static function handle_disconnect() {
 		self::authorize( 'feedivo_disconnect' );
 
-		// Release every binding on the Feedivo side first (best-effort).
 		$client = new Feedivo_Api_Client();
 		foreach ( Feedivo_Settings::tokens() as $token ) {
 			$client->disconnect( $token );
@@ -213,7 +213,6 @@ final class Feedivo_Admin_Page {
 	public static function handle_delete_data() {
 		self::authorize( 'feedivo_delete_data' );
 
-		// Deletion runs batched through the sync engine's purge phase.
 		Feedivo_Sync::request_purge();
 		self::back( 'purge_scheduled' );
 	}
@@ -236,7 +235,7 @@ final class Feedivo_Admin_Page {
 
 			<?php if ( Feedivo_Settings::has_errors() ) : ?>
 				<div class="notice notice-error">
-					<p><?php esc_html_e( 'One or more connections to Feedivo are no longer valid (a token was revoked or another site connected with the same ID). Reconnect the affected ones below.', 'feedivo' ); ?></p>
+					<p><?php esc_html_e( 'One or more Feedivo connections need your attention. Reconnect them below to keep your feeds up to date.', 'feedivo' ); ?></p>
 				</div>
 			<?php endif; ?>
 
@@ -245,37 +244,37 @@ final class Feedivo_Admin_Page {
 					<h2><?php esc_html_e( 'Connect this site to Feedivo', 'feedivo' ); ?></h2>
 					<div class="notice notice-info inline">
 						<p><strong><?php esc_html_e( 'New to Feedivo?', 'feedivo' ); ?></strong></p>
-						<p><?php esc_html_e( 'Create a free account, connect your social media channels and build the feed you want. Then return here with its connection ID.', 'feedivo' ); ?></p>
+						<p><?php esc_html_e( 'Create a free account, connect your social channels and design your first feed. Then return here with its connection ID.', 'feedivo' ); ?></p>
 						<p>
 							<a class="button button-primary" href="<?php echo esc_url( 'https://feedivo.de/register' ); ?>" target="_blank" rel="noopener noreferrer">
 								<?php esc_html_e( 'Create a free Feedivo account', 'feedivo' ); ?>
 							</a>
 						</p>
 					</div>
-					<p><?php esc_html_e( 'Enter the connection ID shown on your WordPress connection\'s page in Feedivo. Everything else — feeds, filters, appearance — is managed in Feedivo.', 'feedivo' ); ?></p>
+					<p><?php esc_html_e( 'Paste the connection ID from your Feedivo account. Your feeds, content and design stay easy to manage in one place.', 'feedivo' ); ?></p>
 					<?php self::render_connect_form(); ?>
 				</div>
 			<?php else : ?>
 				<?php self::render_integrations_card( $integrations ); ?>
 				<?php self::render_feeds_card(); ?>
+				<?php self::render_archive_card(); ?>
 				<?php self::render_sync_card( $state, $last_sync, $next_cron ); ?>
 			<?php endif; ?>
 
 			<div class="card" style="max-width: 860px; border-left: 4px solid #d63638;">
 				<h2><?php esc_html_e( 'Danger zone', 'feedivo' ); ?></h2>
-				<p><?php esc_html_e( 'Removes every synced feed post, feed category and downloaded media file from this site but keeps the connection. Feedivo itself is not affected; the next sync re-imports everything.', 'feedivo' ); ?></p>
+				<p><?php esc_html_e( 'Delete all posts and media imported by Feedivo while keeping the connection. Your Feedivo account is not changed, and the next update imports the content again.', 'feedivo' ); ?></p>
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"
-					  data-feedivo-confirm="<?php echo esc_attr__( 'Really delete ALL synced posts and media from this site? This cannot be undone.', 'feedivo' ); ?>">
+					  data-feedivo-confirm="<?php echo esc_attr__( 'Delete all content imported by Feedivo from this website? This cannot be undone.', 'feedivo' ); ?>">
 					<?php wp_nonce_field( 'feedivo_delete_data' ); ?>
 					<input type="hidden" name="action" value="feedivo_delete_data">
-					<?php submit_button( __( 'Delete all synced data', 'feedivo' ), 'delete', 'submit', false ); ?>
+					<?php submit_button( __( 'Delete imported content', 'feedivo' ), 'delete', 'submit', false ); ?>
 				</form>
 			</div>
 		</div>
 		<?php
 	}
 
-	/** Promote the setup path above the empty Feed Posts list. */
 	public static function unconnected_notice() {
 		if ( ! current_user_can( 'manage_options' ) || Feedivo_Settings::is_connected() ) {
 			return;
@@ -287,8 +286,8 @@ final class Feedivo_Admin_Page {
 		}
 		?>
 		<div class="notice notice-info">
-			<p><strong><?php esc_html_e( 'Bring your social media posts into WordPress with Feedivo.', 'feedivo' ); ?></strong></p>
-			<p><?php esc_html_e( 'Connect your social accounts in Feedivo, build the feed you want and add it here with one connection ID.', 'feedivo' ); ?></p>
+			<p><strong><?php esc_html_e( 'Create a beautiful social media feed for your WordPress website.', 'feedivo' ); ?></strong></p>
+			<p><?php esc_html_e( 'Connect your channels in Feedivo, choose your content and publish it here with one connection ID.', 'feedivo' ); ?></p>
 			<p>
 				<a class="button button-primary" href="<?php echo esc_url( 'https://feedivo.de/register' ); ?>" target="_blank" rel="noopener noreferrer">
 					<?php esc_html_e( 'Create a free Feedivo account', 'feedivo' ); ?>
@@ -301,7 +300,6 @@ final class Feedivo_Admin_Page {
 		<?php
 	}
 
-	/** Connect / add-more form: one connection ID per handshake. */
 	private static function render_connect_form() {
 		?>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
@@ -312,22 +310,17 @@ final class Feedivo_Admin_Page {
 				<input type="text" class="regular-text code" id="feedivo_integration_id" name="feedivo_integration_id"
 					   placeholder="00000000-0000-0000-0000-000000000000" required>
 			</p>
-			<p class="description"><?php esc_html_e( 'You find this ID on the WordPress connection\'s detail page in your Feedivo account. To connect another one later, simply enter its ID here as well.', 'feedivo' ); ?></p>
+			<p class="description"><?php esc_html_e( 'Find this ID on the WordPress connection page in your Feedivo account. You can add more connections at any time.', 'feedivo' ); ?></p>
 			<?php submit_button( __( 'Connect', 'feedivo' ) ); ?>
 		</form>
 		<?php
 	}
 
-	/**
-	 * Connected connections table with per-row disconnect + add-more form.
-	 *
-	 * @param array $integrations Bound connections (uuid => data).
-	 */
 	private static function render_integrations_card( array $integrations ) {
 		$feed_counts = self::feed_counts_by_integration();
 		?>
 		<div class="card" style="max-width: 860px;">
-			<h2><?php esc_html_e( 'Connected connections', 'feedivo' ); ?></h2>
+			<h2><?php esc_html_e( 'Connections', 'feedivo' ); ?></h2>
 			<table class="widefat striped" style="width: 100%;">
 				<thead>
 					<tr>
@@ -346,7 +339,7 @@ final class Feedivo_Admin_Page {
 								<?php if ( 'active' === $status ) : ?>
 									<span style="color:#00a32a;">&#9679; <?php esc_html_e( 'Active', 'feedivo' ); ?></span>
 								<?php elseif ( 'paused' === $status ) : ?>
-									<span style="color:#dba617;" title="<?php echo esc_attr( (string) ( $row['last_error'] ?? '' ) ); ?>">&#9679; <?php esc_html_e( 'Paused by plan', 'feedivo' ); ?></span>
+									<span style="color:#dba617;" title="<?php echo esc_attr( (string) ( $row['last_error'] ?? '' ) ); ?>">&#9679; <?php esc_html_e( 'Paused by your plan', 'feedivo' ); ?></span>
 								<?php else : ?>
 									<span style="color:#d63638;" title="<?php echo esc_attr( (string) ( $row['last_error'] ?? '' ) ); ?>">&#9679; <?php esc_html_e( 'Needs reconnect', 'feedivo' ); ?></span>
 								<?php endif; ?>
@@ -354,7 +347,7 @@ final class Feedivo_Admin_Page {
 							<td><?php echo esc_html( (string) ( $feed_counts[ $uuid ] ?? 0 ) ); ?></td>
 							<td>
 								<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"
-									  data-feedivo-confirm="<?php echo esc_attr__( 'Disconnect this connection? Its feeds and their posts are removed from this site (posts shared with another connected feed are kept).', 'feedivo' ); ?>">
+									  data-feedivo-confirm="<?php echo esc_attr__( 'Disconnect this connection? Its imported content will be removed from this website. Content shared with another connection will stay.', 'feedivo' ); ?>">
 									<?php wp_nonce_field( 'feedivo_disconnect_integration' ); ?>
 									<input type="hidden" name="action" value="feedivo_disconnect_integration">
 									<input type="hidden" name="feedivo_integration" value="<?php echo esc_attr( (string) $uuid ); ?>">
@@ -371,7 +364,7 @@ final class Feedivo_Admin_Page {
 
 			<hr>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline-block;"
-				  data-feedivo-confirm="<?php echo esc_attr__( 'Disconnect ALL connections and remove all synced content from this site? This cannot be undone.', 'feedivo' ); ?>">
+				  data-feedivo-confirm="<?php echo esc_attr__( 'Disconnect all Feedivo connections and remove their imported content from this website? This cannot be undone.', 'feedivo' ); ?>">
 				<?php wp_nonce_field( 'feedivo_disconnect' ); ?>
 				<input type="hidden" name="action" value="feedivo_disconnect">
 				<?php submit_button( __( 'Disconnect all connections', 'feedivo' ), 'secondary', 'submit', false ); ?>
@@ -380,7 +373,6 @@ final class Feedivo_Admin_Page {
 		<?php
 	}
 
-	/** Read-only list of synced feeds with shortcodes. */
 	private static function render_feeds_card() {
 		$terms = get_terms( array( 'taxonomy' => Feedivo_Post_Type::TAXONOMY, 'hide_empty' => false ) );
 		?>
@@ -406,8 +398,43 @@ final class Feedivo_Admin_Page {
 					</tbody>
 				</table>
 			<?php else : ?>
-				<p class="description"><?php esc_html_e( 'No feeds synced yet — the first sync is running or scheduled.', 'feedivo' ); ?></p>
+				<p class="description"><?php esc_html_e( 'Your feeds will appear here after the first update.', 'feedivo' ); ?></p>
 			<?php endif; ?>
+		</div>
+		<?php
+	}
+
+	private static function render_archive_card() {
+		$disabled = Feedivo_Settings::archive_disabled();
+		$post_base = (string) apply_filters( 'feedivo_post_rewrite_slug', 'feed-posts' );
+		$term_base = (string) apply_filters( 'feedivo_feed_rewrite_slug', 'feed-kategorien' );
+		?>
+		<div class="card" style="max-width: 860px;">
+			<h2><?php esc_html_e( 'Archive pages', 'feedivo' ); ?></h2>
+			<p>
+				<?php
+				printf(
+					/* translators: 1: archive URL path, 2: feed category URL path */
+					esc_html__( 'Feedivo can create an overview at %1$s and a page for each feed below %2$s. Hide these pages if you only want feeds to appear where you add them.', 'feedivo' ),
+					'<code>/' . esc_html( $post_base ) . '/</code>',
+					'<code>/' . esc_html( $term_base ) . '/</code>'
+				);
+				?>
+			</p>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<?php wp_nonce_field( 'feedivo_save_archive' ); ?>
+				<input type="hidden" name="action" value="feedivo_save_archive">
+				<p>
+					<label>
+						<input type="checkbox" name="feedivo_archive_disabled" value="1" <?php checked( $disabled ); ?>>
+						<?php esc_html_e( 'Turn off the archive pages', 'feedivo' ); ?>
+					</label>
+				</p>
+				<p class="description">
+					<?php esc_html_e( 'Individual post links remain available. Your blocks, shortcodes and Elementor widgets continue to work as usual.', 'feedivo' ); ?>
+				</p>
+				<?php submit_button( __( 'Save', 'feedivo' ), 'secondary', 'submit', false ); ?>
+			</form>
 		</div>
 		<?php
 	}
@@ -420,27 +447,23 @@ final class Feedivo_Admin_Page {
 	private static function render_sync_card( array $state, array $last_sync, $next_cron ) {
 		?>
 		<div class="card" style="max-width: 860px;">
-			<h2><?php esc_html_e( 'Sync', 'feedivo' ); ?></h2>
+			<h2><?php esc_html_e( 'Updates', 'feedivo' ); ?></h2>
 			<p>
 				<?php if ( ! empty( $state['phase'] ) && 'idle' !== $state['phase'] ) : ?>
 					<?php
-					printf(
-						/* translators: %s: sync phase */
-						esc_html__( 'Sync in progress (phase: %s).', 'feedivo' ),
-						esc_html( (string) $state['phase'] )
-					);
+					esc_html_e( 'Feedivo is updating your content…', 'feedivo' );
 					?>
 				<?php elseif ( ! empty( $last_sync['finished_at'] ) ) : ?>
 					<?php
 					printf(
 						/* translators: 1: date/time, 2: number of posts */
-						esc_html__( 'Last sync: %1$s (%2$d posts).', 'feedivo' ),
+						esc_html__( 'Last update: %1$s (%2$d posts).', 'feedivo' ),
 						esc_html( wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $last_sync['finished_at'] ) ),
 						(int) ( $last_sync['posts_synced'] ?? 0 )
 					);
 					?>
 				<?php else : ?>
-					<?php esc_html_e( 'No sync has completed yet.', 'feedivo' ); ?>
+					<?php esc_html_e( 'No update has completed yet.', 'feedivo' ); ?>
 				<?php endif; ?>
 			</p>
 			<?php if ( ! empty( $last_sync['errors'] ) ) : ?>
@@ -449,7 +472,7 @@ final class Feedivo_Admin_Page {
 				$friendly_errors = array_unique( array_map( array( __CLASS__, 'friendly_error' ), array_map( 'strval', $raw_errors ) ) );
 				?>
 				<div class="notice notice-warning inline">
-					<p><strong><?php esc_html_e( 'Last sync reported problems:', 'feedivo' ); ?></strong></p>
+					<p><strong><?php esc_html_e( 'The last update needs attention:', 'feedivo' ); ?></strong></p>
 					<ul style="margin-left: 1.5em; list-style: disc;">
 						<?php foreach ( $friendly_errors as $error ) : ?>
 							<li><?php echo esc_html( $error ); ?></li>
@@ -470,29 +493,25 @@ final class Feedivo_Admin_Page {
 				if ( $next_cron ) {
 					printf(
 						/* translators: %s: date/time of the next scheduled sync */
-						esc_html__( 'Next automatic sync: %s. Feedivo syncs every 5 minutes via WP-Cron — on low-traffic sites consider a real system cron job for wp-cron.php.', 'feedivo' ),
+						esc_html__( 'Next automatic update: %s.', 'feedivo' ),
 						esc_html( wp_date( get_option( 'time_format' ), $next_cron ) )
 					);
 				} else {
-					esc_html_e( 'No automatic sync is scheduled — re-activate the plugin.', 'feedivo' );
+					esc_html_e( 'Automatic updates are not scheduled. Reactivate the plugin to restore them.', 'feedivo' );
 				}
 				?>
 			</p>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<?php wp_nonce_field( 'feedivo_sync_now' ); ?>
 				<input type="hidden" name="action" value="feedivo_sync_now">
-				<?php submit_button( __( 'Sync now', 'feedivo' ), 'secondary', 'submit', false ); ?>
+				<?php submit_button( __( 'Update now', 'feedivo' ), 'secondary', 'submit', false ); ?>
 			</form>
 		</div>
 		<?php
 	}
 
-	/**
-	 * Render the redirect notice. Display only, so no nonce; codes are matched
-	 * against a fixed map and every value is escaped on output.
-	 */
 	public static function notices() {
-		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- display only, see docblock.
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only notice code; values come from a fixed map and are escaped below.
 		if ( empty( $_GET['feedivo_notice'] ) || ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
@@ -502,18 +521,20 @@ final class Feedivo_Admin_Page {
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
 		$map = array(
-			'connected'               => array( 'success', __( 'Connected to Feedivo. Your content has been imported — larger feeds finish syncing in the background.', 'feedivo' ) ),
-			'connected_scheduled'     => array( 'success', __( 'Connected to Feedivo. The first sync has been scheduled and will start shortly.', 'feedivo' ) ),
-			'connect_invalid'         => array( 'error', __( 'Please enter a valid connection ID (you find it on the WordPress connection\'s page in Feedivo).', 'feedivo' ) ),
+			'connected'               => array( 'success', __( 'Connected to Feedivo. Your content is ready; larger feeds continue updating in the background.', 'feedivo' ) ),
+			'connected_scheduled'     => array( 'success', __( 'Connected to Feedivo. Your first update will start shortly.', 'feedivo' ) ),
+			'connect_invalid'         => array( 'error', __( 'Enter a valid connection ID from your Feedivo account.', 'feedivo' ) ),
 			'connect_failed'          => array( 'error', __( 'Connecting to Feedivo failed.', 'feedivo' ) ),
-			'synced'                  => array( 'success', __( 'Content updated from Feedivo.', 'feedivo' ) ),
-			'sync_partial'            => array( 'success', __( 'Content updated — larger feeds finish syncing in the background.', 'feedivo' ) ),
-			'sync_scheduled'          => array( 'success', __( 'Sync scheduled — it runs in the background and may take a few minutes.', 'feedivo' ) ),
-			'sync_running'            => array( 'warning', __( 'A sync is already running.', 'feedivo' ) ),
+			'synced'                  => array( 'success', __( 'Your Feedivo content is up to date.', 'feedivo' ) ),
+			'sync_partial'            => array( 'success', __( 'Content updated. Larger feeds continue in the background.', 'feedivo' ) ),
+			'sync_scheduled'          => array( 'success', __( 'Your update is queued and will start shortly.', 'feedivo' ) ),
+			'sync_running'            => array( 'warning', __( 'An update is already running.', 'feedivo' ) ),
 			'not_connected'           => array( 'error', __( 'Not connected to Feedivo yet.', 'feedivo' ) ),
 			'integration_disconnected' => array( 'success', __( 'Connection disconnected — its content is being removed in the background.', 'feedivo' ) ),
-			'disconnected'            => array( 'success', __( 'Disconnected. All synced content is being removed in the background.', 'feedivo' ) ),
-			'purge_scheduled'         => array( 'success', __( 'Deletion scheduled — all synced data is being removed in the background.', 'feedivo' ) ),
+			'disconnected'            => array( 'success', __( 'Disconnected. All imported Feedivo content is being removed in the background.', 'feedivo' ) ),
+			'purge_scheduled'         => array( 'success', __( 'Your Feedivo content is being removed in the background.', 'feedivo' ) ),
+			'archive_disabled'        => array( 'success', __( 'Archive pages turned off. The single post pages stay reachable.', 'feedivo' ) ),
+			'archive_enabled'         => array( 'success', __( 'Archive pages turned on.', 'feedivo' ) ),
 		);
 
 		if ( ! isset( $map[ $code ] ) ) {
@@ -523,8 +544,7 @@ final class Feedivo_Admin_Page {
 		list( $type, $message ) = $map[ $code ];
 
 		if ( '' !== $detail ) {
-			// The friendly mapping is what the user reads; the raw upstream text
-			// stays available behind a collapsed "Technical details" element.
+
 			printf(
 				'<div class="notice notice-%s is-dismissible"><p>%s</p><p>%s</p><details style="margin: 0 0 8px;"><summary>%s</summary><p><code>%s</code></p></details></div>',
 				esc_attr( $type ),
@@ -539,10 +559,6 @@ final class Feedivo_Admin_Page {
 		printf( '<div class="notice notice-%s is-dismissible"><p>%s</p></div>', esc_attr( $type ), esc_html( $message ) );
 	}
 
-	/**
-	 * Check each connection against the API when the settings page is opened.
-	 * Throttled; 'error' rows are skipped, they only heal via a handshake.
-	 */
 	private static function refresh_statuses() {
 		if ( get_transient( 'feedivo_status_checked' ) ) {
 			return;
@@ -569,19 +585,12 @@ final class Feedivo_Admin_Page {
 		}
 	}
 
-	/**
-	 * Friendly message for a raw error string; the raw text stays available
-	 * behind "Technical details".
-	 *
-	 * @param string $raw Raw error text.
-	 * @return string Localised friendly message.
-	 */
 	private static function friendly_error( string $raw ) {
 		$m = strtolower( $raw );
 
 		foreach ( array( 'curl error', 'timed out', 'timeout', 'could not resolve', 'connection refused' ) as $needle ) {
 			if ( false !== strpos( $m, $needle ) ) {
-				return __( 'Feedivo could not be reached — a network problem or the service was briefly unavailable. The next sync retries automatically.', 'feedivo' );
+				return __( 'Feedivo could not be reached. The next update will try again automatically.', 'feedivo' );
 			}
 		}
 		if ( false !== strpos( $m, 'verknüpfungs-id unbekannt' ) ) {
@@ -595,7 +604,7 @@ final class Feedivo_Admin_Page {
 		}
 		foreach ( array( 'rate limit', 'zu viele anfragen', 'too many requests' ) as $needle ) {
 			if ( false !== strpos( $m, $needle ) ) {
-				return __( 'Too many requests at the moment — the next sync retries automatically.', 'feedivo' );
+				return __( 'Feedivo is receiving many requests right now. The next update will try again automatically.', 'feedivo' );
 			}
 		}
 		foreach ( array( 'unexpected response', 'unerwartete antwort' ) as $needle ) {
@@ -607,12 +616,6 @@ final class Feedivo_Admin_Page {
 		return __( 'The request to Feedivo failed.', 'feedivo' );
 	}
 
-	/**
-	 * Normalise a pasted connection ID: trim, lowercase, hex digits and dashes.
-	 *
-	 * @param string $raw Raw form input.
-	 * @return string Sanitised id or ''.
-	 */
 	private static function sanitize_integration_id( string $raw ) {
 		return substr( strtolower( (string) preg_replace( '/[^0-9a-fA-F-]/', '', trim( $raw ) ) ), 0, 64 );
 	}
@@ -645,9 +648,6 @@ final class Feedivo_Admin_Page {
 		return $counts;
 	}
 
-	/**
-	 * @param string $action Nonce action of the submitting form.
-	 */
 	private static function authorize( string $action ) {
 		check_admin_referer( $action );
 		if ( ! current_user_can( 'manage_options' ) ) {

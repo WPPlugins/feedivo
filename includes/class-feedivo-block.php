@@ -19,9 +19,8 @@ final class Feedivo_Block {
 		add_action( 'enqueue_block_editor_assets', array( __CLASS__, 'localize_editor' ) );
 	}
 
-	/** Registers the editor script and the block itself. */
 	public static function register() {
-		// The block references both asset handles by name.
+
 		Feedivo_Frontend::register_assets();
 
 		wp_register_script(
@@ -39,10 +38,6 @@ final class Feedivo_Block {
 		);
 	}
 
-	/**
-	 * Feed list and URLs for the editor. Runs only in the editor, so the term
-	 * query stays out of every other request.
-	 */
 	public static function localize_editor() {
 		wp_localize_script(
 			self::EDITOR_HANDLE,
@@ -50,17 +45,12 @@ final class Feedivo_Block {
 			array(
 				'feeds'          => self::feeds(),
 				'settingsUrl'    => Feedivo_Admin_Page::settings_url(),
-				// Injected into the editor iframe so the preview lays out
-				// masonry and carousels the way the frontend does.
+
 				'frontendScript' => add_query_arg( 'ver', FEEDIVO_VERSION, FEEDIVO_PLUGIN_URL . 'assets/js/feed-frontend.js' ),
 			)
 		);
 	}
 
-	/**
-	 * @param array $attributes Block attributes.
-	 * @return string
-	 */
 	public static function render( $attributes ) {
 		$uuid = isset( $attributes['feedUuid'] ) ? sanitize_text_field( (string) $attributes['feedUuid'] ) : '';
 
@@ -71,7 +61,7 @@ final class Feedivo_Block {
 			if ( current_user_can( 'manage_options' ) ) {
 				return sprintf(
 					'<div class="feedivo-feed-missing">%s</div>',
-					esc_html__( 'Feedivo: this feed is unknown on this site. Check the feed ID and whether the sync has run (only admins see this message).', 'feedivo' )
+					esc_html__( 'This Feedivo feed is not available. Update your content or choose another feed. This message is only visible to administrators.', 'feedivo' )
 				);
 			}
 			return '<!-- feedivo: unknown feed -->';

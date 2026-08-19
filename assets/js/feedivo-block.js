@@ -1,6 +1,3 @@
-/* Editor UI for the "Feedivo Feed" block. The preview is rendered by the server
-   through the same renderer as the frontend, so the editor shows the markup a
-   visitor gets. */
 (function (wp) {
 	'use strict';
 
@@ -32,10 +29,6 @@
 		});
 	}
 
-	/* The markup already carries the carousel chrome; the frontend script wires
-	   it up and computes the masonry spans. The editor renders inside an iframe,
-	   so that script has to run in the iframe's own document to measure
-	   elements correctly. */
 	function enhance(node) {
 		if (!node) {
 			return;
@@ -46,7 +39,6 @@
 			return;
 		}
 
-		// No motion in the editor: the preview shows the layout, not the animation.
 		Array.prototype.forEach.call(node.querySelectorAll('.feed-layout'), function (layout) {
 			layout.setAttribute('data-feed-autoplay', 'off');
 		});
@@ -88,9 +80,7 @@
 			if (!node || !window.MutationObserver) {
 				return undefined;
 			}
-			// The rendered markup arrives asynchronously and changes with every
-			// re-render. Disconnecting while enhancing keeps a future DOM edit
-			// in there from triggering the observer again.
+
 			var observer = new window.MutationObserver(function () {
 				observer.disconnect();
 				enhance(node);
@@ -111,7 +101,7 @@
 			onChange: function (value) {
 				props.setAttributes({ feedUuid: value });
 			},
-			help: __('Appearance (style, columns, captions, …) is configured per feed in Feedivo.', 'feedivo'),
+			help: __('Choose the design and content for this feed in Feedivo.', 'feedivo'),
 			__next40pxDefaultSize: true,
 			__nextHasNoMarginBottom: true
 		});
@@ -131,7 +121,7 @@
 					{
 						icon: 'format-gallery',
 						label: __('Feedivo Feed', 'feedivo'),
-						instructions: __('No feeds available yet. They show up here once this site is connected in the Feedivo settings and the first sync has run.', 'feedivo')
+						instructions: __('Connect this website to Feedivo to choose one of your social media feeds.', 'feedivo')
 					},
 					data.settingsUrl
 						? el(
@@ -157,8 +147,8 @@
 						icon: 'format-gallery',
 						label: __('Feedivo Feed', 'feedivo'),
 						instructions: missing
-							? __('This feed is not available on this site. It may have been removed in Feedivo, or the sync has not run yet.', 'feedivo')
-							: __('Choose the feed you want to show.', 'feedivo')
+							? __('This feed is not available. Update your content or choose another feed.', 'feedivo')
+							: __('Choose a social media feed to display.', 'feedivo')
 					},
 					selector
 				)
@@ -173,7 +163,7 @@
 			'div',
 			blockProps,
 			inspector,
-			// Disabled keeps clicks inside the preview from opening the lightbox.
+
 			el(
 				components.Disabled,
 				null,

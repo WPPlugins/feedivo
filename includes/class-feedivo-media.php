@@ -15,26 +15,16 @@ final class Feedivo_Media {
 
 	const META_KEY = '_feedivo_media_key';
 
-	/**
-	 * Bring a post's media library entries in line with the API payload.
-	 *
-	 * @param int    $post_id    Local post ID.
-	 * @param array  $api_post   Post payload from the Feedivo API.
-	 * @param string $source_key "platform:external_id".
-	 * @return true|WP_Error True when every item is present locally, the first
-	 *                       error otherwise. On an error the caller must not
-	 *                       persist the payload hash.
-	 */
 	public static function sync_post_media( int $post_id, array $api_post, string $source_key ) {
 		$items = self::media_items( $api_post );
 		if ( array() === $items ) {
 			Feedivo_Post_Type::merge_data( $post_id, array( 'gallery' => array(), 'video' => 0 ) );
-			return true; // Text-only post.
+			return true;
 		}
 
 		$first_error = null;
-		$gallery_ids = array(); // Image attachments (poster / full), in order.
-		$video_id    = 0;       // First cached video file.
+		$gallery_ids = array();
+		$video_id    = 0;
 
 		foreach ( $items as $item ) {
 			$key      = sha1( $source_key . ':' . $item['position'] . ':' . $item['variant'] );
@@ -74,11 +64,6 @@ final class Feedivo_Media {
 		return null === $first_error ? true : $first_error;
 	}
 
-	/**
-	 * Delete all attachments owned by a synced post.
-	 *
-	 * @param int $post_id Local post ID.
-	 */
 	public static function delete_post_attachments( int $post_id ) {
 		$attachments = get_posts(
 			array(
@@ -125,7 +110,7 @@ final class Feedivo_Media {
 				if ( '' !== $thumb ) {
 					$items[] = array( 'position' => $position, 'variant' => 'thumb', 'url' => $thumb );
 				}
-				// Embed-only videos (YouTube) never sideload a file.
+
 				if ( '' !== $main && empty( $media['embed_url'] ) ) {
 					$items[] = array( 'position' => $position, 'variant' => 'video', 'url' => $main );
 				}
@@ -140,10 +125,6 @@ final class Feedivo_Media {
 		return $items;
 	}
 
-	/**
-	 * @param string $media_key Identity hash.
-	 * @return int|null Attachment ID.
-	 */
 	private static function find_attachment( string $media_key ) {
 		$found = get_posts(
 			array(
@@ -161,18 +142,12 @@ final class Feedivo_Media {
 		return array() === $found ? null : (int) $found[0];
 	}
 
-	/**
-	 * @param string $url       Remote media URL.
-	 * @param int    $post_id   Parent post.
-	 * @param string $media_key Identity hash to store on the attachment.
-	 * @return int|WP_Error Attachment ID.
-	 */
 	private static function sideload( string $url, int $post_id, string $media_key ) {
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 		require_once ABSPATH . 'wp-admin/includes/media.php';
 		require_once ABSPATH . 'wp-admin/includes/image.php';
 
-		$tmp = download_url( $url, 60 ); // Videos can be large/slow.
+		$tmp = download_url( $url, 60 );
 		if ( is_wp_error( $tmp ) ) {
 			return $tmp;
 		}
