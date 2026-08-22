@@ -600,7 +600,7 @@ final class Feedivo_Admin_Page {
 			return __( 'This connection is no longer authorized — it was deleted in Feedivo or another site connected with the same ID. Reconnect it with its connection ID, or disconnect it here.', 'feedivo' );
 		}
 		if ( false !== strpos( $m, 'pausiert' ) ) {
-			return __( 'This connection is paused by the Feedivo plan — activate it in your plan selection or upgrade. Reconnecting does not help here.', 'feedivo' );
+			return __( 'This connection is paused by your Feedivo plan. In Feedivo, choose which connections stay active or switch to a suitable plan. Reconnecting will not help.', 'feedivo' );
 		}
 		foreach ( array( 'rate limit', 'zu viele anfragen', 'too many requests' ) as $needle ) {
 			if ( false !== strpos( $m, $needle ) ) {

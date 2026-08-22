@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Feedivo 1.18.0\n"
+"Project-Id-Version: Feedivo 1.18.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/feedivo\n"
 "POT-Creation-Date: 2026-08-19 00:44+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
@@ -334,7 +334,7 @@ msgid "This connection is no longer authorized — it was deleted in Feedivo or 
 msgstr ""
 
 #: includes/class-feedivo-admin-page.php:603
-msgid "This connection is paused by the Feedivo plan — activate it in your plan selection or upgrade. Reconnecting does not help here."
+msgid "This connection is paused by your Feedivo plan. In Feedivo, choose which connections stay active or switch to a suitable plan. Reconnecting will not help."
 msgstr ""
 
 #: includes/class-feedivo-admin-page.php:607

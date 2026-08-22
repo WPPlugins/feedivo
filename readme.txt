@@ -4,7 +4,7 @@ Tags: instagram feed, facebook feed, social media feed, youtube feed, elementor
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.18.0
+Stable tag: 1.18.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -107,6 +107,9 @@ Privacy Policy: https://feedivo.de/datenschutz
 
 == Changelog ==
 
+= 1.18.1 =
+* Clearer message when a connection is paused by your Feedivo plan.
+
 = 1.18.0 =
 * Added an option to hide Feedivo archive pages while keeping individual post links available.
 
@@ -204,6 +207,9 @@ Privacy Policy: https://feedivo.de/datenschutz
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.18.1 =
+Clarifies the message for connections paused by your plan.
 
 = 1.18.0 =
 Adds control over Feedivo archive pages.
