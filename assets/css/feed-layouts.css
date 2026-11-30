@@ -336,6 +336,11 @@
 /* Im Originalverhältnis gibt es keine Überlagerung, der Zoom bleibt. */
 .feed-aspect--original.feed-variant--cards .post-card__hover { display: none !important; }
 
+/* Masonry-Karten folgen dem natürlichen Bildverhältnis. Ohne feste Bildhöhe
+   lässt sich die Überlagerung nicht auf das Bild begrenzen, sie entfällt. */
+.feed-layout--masonry.feed-variant--cards .post-card > img { aspect-ratio: auto !important; }
+.feed-layout--masonry.feed-variant--cards .post-card__hover { display: none !important; }
+
 /* Beitragskarte */
 .post-card {
     position: relative !important;
@@ -1056,3 +1061,4 @@ svg.bi {
 .badge-platform-threads   { background: #000000 !important; }
 .badge-platform-pinterest { background: #e60023 !important; }
 .badge-platform-youtube   { background: #ff0000 !important; }
+.badge-platform-website   { background: #4f46e5 !important; }

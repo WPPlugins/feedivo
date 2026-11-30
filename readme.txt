@@ -2,9 +2,9 @@
 Contributors: feedivo
 Tags: instagram feed, facebook feed, social media feed, youtube feed, elementor
 Requires at least: 6.3
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.18.1
+Stable tag: 1.18.2
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -107,6 +107,10 @@ Privacy Policy: https://feedivo.de/datenschutz
 
 == Changelog ==
 
+= 1.18.2 =
+* Masonry card layouts show each image at its original height again instead of cropping it to a square.
+* Posts from Website sources now show their platform badge in your feeds.
+
 = 1.18.1 =
 * Clearer message when a connection is paused by your Feedivo plan.
 
@@ -207,6 +211,9 @@ Privacy Policy: https://feedivo.de/datenschutz
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.18.2 =
+Masonry cards keep their original image height; Website posts show their badge.
 
 = 1.18.1 =
 Clarifies the message for connections paused by your plan.
